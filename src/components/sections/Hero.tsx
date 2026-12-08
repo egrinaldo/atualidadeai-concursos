@@ -35,7 +35,7 @@ export function Hero() {
           </div>
 
           <p className="mt-5 text-sm text-slate-400">
-            {promoActive() ? 'Black Friday: ' : 'Assinatura de '}
+            {promoActive() ? 'Preço promocional: ' : 'Assinatura de '}
             <strong className="font-semibold text-white">{offerLabel()}</strong>
             <span className="text-slate-500"> · pagamento via Mercado Pago</span>
           </p>

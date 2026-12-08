@@ -3,7 +3,7 @@ import { formatBRL, plan, PLAN_PRICES_ARE_EXAMPLES, planFeatures, promo, promoAc
 
 /** Seção de preço — plano único de assinatura mensal. */
 export function Pricing() {
-  // Black Friday (até 29/11/2026): R$ 9,90/mês garantido para quem assinar no período; depois volta sozinho ao preço normal
+  // Preço promocional (desde 08/12/2026): R$ 19,99/mês garantido nas renovações para quem assinar na promoção
   const emPromo = promoActive()
   const destaque = emPromo ? promo.introCents : plan.priceCents
   const [reais, centavos] = formatBRL(destaque).replace('R$', '').trim().split(',')
@@ -51,9 +51,12 @@ export function Pricing() {
               </p>
               {emPromo && (
                 <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                  Preço de Black Friday <strong className="text-white">garantido nas renovações</strong> para quem assinar até{' '}
-                  {promo.lastDayLabel}. Depois dessa data, novas assinaturas custam {formatBRL(plan.priceCents)}
-                  {plan.priceSuffix}. Cancele quando quiser, sem multa.
+                  Preço promocional <strong className="text-white">garantido nas renovações</strong> enquanto a assinatura
+                  estiver ativa
+                  {promo.lastDayLabel
+                    ? `, para quem assinar até ${promo.lastDayLabel}. Depois dessa data, novas assinaturas custam ${formatBRL(plan.priceCents)}${plan.priceSuffix}`
+                    : ''}
+                  . Cancele quando quiser, sem multa.
                 </p>
               )}
 
