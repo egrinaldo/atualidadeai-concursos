@@ -115,4 +115,8 @@ Deno.test('promoção do 1º mês (Black Friday): vale até intro_until, exclusi
   assertEquals(firstChargeAmount(plan, new Date('2026-11-30T00:00:00-03:00')), 29.9)
   assertEquals(introActive({ price: 29.9, intro_price: null, intro_until: null }), false)
   assertEquals(introActive({ price: 9.9, intro_price: 19.9, intro_until: '2099-01-01T00:00:00Z' }), false) // "promoção" mais cara: ignora
+  // Preço promocional sem data de fim (migração 30): R$ 19,99 em todas as cobranças de quem assina agora
+  const promo1999 = { price: 29.9, intro_price: 19.99, intro_until: '2100-01-01T03:00:00Z' }
+  assertEquals(introActive(promo1999, new Date('2026-12-08T12:00:00-03:00')), true)
+  assertEquals(firstChargeAmount(promo1999, new Date('2026-12-08T12:00:00-03:00')), 19.99)
 })
