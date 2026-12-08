@@ -1,10 +1,10 @@
 import { formatBRL, plan, promo, promoActive } from '@/content/plans'
 
-/** Faixa temporária de Black Friday no topo do site. Some sozinha depois de 29/11/2026 (promoActive). */
+/** Faixa da promoção no topo do site (some sozinha se a promoção tiver prazo e ele acabar). */
 export function PromoBar() {
   if (!promoActive()) return null
-  const dias = Math.max(0, Math.ceil((new Date(promo.endsAt).getTime() - Date.now()) / 86_400_000))
-  const prazo = dias <= 1 ? 'termina hoje' : `termina em ${dias} dias`
+  const dias = promo.endsAt ? Math.max(0, Math.ceil((new Date(promo.endsAt).getTime() - Date.now()) / 86_400_000)) : null
+  const prazo = dias === null ? null : dias <= 1 ? 'termina hoje' : `termina em ${dias} dias`
   return (
     <a
       href="/#planos"
@@ -14,12 +14,15 @@ export function PromoBar() {
       <span className="mx-2" aria-hidden>
         ·
       </span>
-      {formatBRL(promo.introCents)}/mês garantido
-      <span className="hidden sm:inline"> para quem assinar até {promo.lastDayLabel} (depois, {formatBRL(plan.priceCents)}/mês)</span>
+      {formatBRL(promo.introCents)}/mês garantido nas renovações
+      <span className="hidden sm:inline">
+        {promo.lastDayLabel ? ` para quem assinar até ${promo.lastDayLabel} (depois, ${formatBRL(plan.priceCents)}/mês)` : ' para quem assinar agora'}
+      </span>
       <span className="mx-2" aria-hidden>
         ·
       </span>
-      {prazo} <span className="underline underline-offset-2">Garantir →</span>
+      {prazo && `${prazo} `}
+      <span className="underline underline-offset-2">Garantir →</span>
     </a>
   )
 }

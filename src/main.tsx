@@ -2,10 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from '@/App'
 import '@/index.css'
-import { promoActive } from '@/content/plans'
-
-// Tema temporário de Black Friday: só enquanto a promoção estiver no prazo (volta sozinho ao padrão depois)
-if (promoActive()) document.documentElement.classList.add('tema-black-friday')
+// O tema de Black Friday (classe `tema-black-friday` em index.css) ficou desligado desde 30/11/2026.
 
 const rootElement = document.getElementById('root')
 
