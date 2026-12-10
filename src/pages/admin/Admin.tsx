@@ -20,9 +20,10 @@ import { signOut } from '@/lib/auth'
 import { cn } from '@/utils/cn'
 import { EditorialTab, RobotTab, SourcesTab } from './Editorial'
 import { MfaGate } from './Mfa'
+import { TikTokTab } from './TikTok'
 import { inputClass, Kpi, Modal, Panel, RevenueChart, StatusBadge, Table, td } from './parts'
 
-type Tab = 'geral' | 'assinantes' | 'pagamentos' | 'leads' | 'editorial' | 'fontes' | 'robo'
+type Tab = 'geral' | 'assinantes' | 'pagamentos' | 'leads' | 'editorial' | 'fontes' | 'robo' | 'tiktok'
 const tabs: { id: Tab; label: string }[] = [
   { id: 'geral', label: 'Visão geral' },
   { id: 'assinantes', label: 'Assinantes' },
@@ -31,6 +32,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'editorial', label: 'Editorial' },
   { id: 'fontes', label: 'Fontes' },
   { id: 'robo', label: 'Robô' },
+  { id: 'tiktok', label: 'TikTok' },
 ]
 
 function initialTab(): Tab {
@@ -144,6 +146,7 @@ export function Admin() {
           {tab === 'editorial' && <EditorialTab />}
           {tab === 'fontes' && <SourcesTab />}
           {tab === 'robo' && <RobotTab />}
+          {tab === 'tiktok' && <TikTokTab />}
         </Container>
       </main>
     </div>

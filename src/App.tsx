@@ -23,6 +23,7 @@ const Conta = lazy(() => auth().then((m) => ({ default: m.Conta })))
 const PagamentoRetorno = lazy(() => auth().then((m) => ({ default: m.PagamentoRetorno })))
 // Painel administrativo: pacote separado, baixado só por quem acessa /admin
 const Admin = lazy(() => import('@/pages/admin').then((m) => ({ default: m.Admin })))
+const TikTokRetorno = lazy(() => import('@/pages/admin').then((m) => ({ default: m.TikTokRetorno })))
 // Documentos jurídicos: pacote separado (texto longo, fora da landing)
 const Termos = lazy(() => import('@/pages/legal').then((m) => ({ default: m.Termos })))
 const Privacidade = lazy(() => import('@/pages/legal').then((m) => ({ default: m.Privacidade })))
@@ -54,6 +55,8 @@ const authRoutes: Record<string, () => ReactNode> = {
   '/pagamento/falha': () => <PagamentoRetorno />,
   // Acesso conferido no servidor (Edge Function "admin")
   '/admin': () => <Admin />,
+  // Retorno do login do TikTok (painel administrativo)
+  '/tiktok': () => <TikTokRetorno />,
 }
 
 export default function App() {
