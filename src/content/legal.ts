@@ -305,6 +305,7 @@ export const privacyPolicy: LegalDocument = {
             'Vercel Inc.: hospedagem e entrega do site (operador).',
             'Mercado Pago Instituição de Pagamento Ltda.: processamento de pagamentos e assinaturas; trata dados de pagamento também como controlador, conforme sua própria política de privacidade.',
             'Resend (Plus Five Five, Inc.): envio de e-mails transacionais (operador).',
+            'TikTok: a conta oficial da AtualidadeAI Concursos usa a integração oficial do TikTok apenas para enviar os vídeos da própria AtualidadeAI como rascunho e ler as métricas públicas dessa mesma conta. Nenhum dado de assinantes, de interessados ou de outros usuários do TikTok é enviado ao TikTok ou coletado dele.',
             'Autoridades públicas, mediante requisição legal ou ordem judicial.',
           ],
         },
