@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from '@/components/forms/Alert'
 import { TextField } from '@/components/forms/Field'
 import { Button } from '@/components/ui'
-import { downloadStudyFile, editalApi, MAX_PDF_MB, sendEdital, type EditalPlan, type EditalQuota } from '@/lib/edital'
+import { downloadStudyFile, editalApi, loadStudyData, MAX_PDF_MB, sendEdital, type EditalPlan, type EditalQuota, type EditalResult, type StudyProfile } from '@/lib/edital'
+import { EditalQuestionario, perfilPadrao } from './EditalQuestionario'
 
 const dateBR = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' })
 const STATUS: Record<EditalPlan['status'], string> = {
@@ -27,6 +28,8 @@ export function EditalPanel() {
   const [sending, setSending] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [quest, setQuest] = useState<{ plan: { id: string; created_at: string }; result: EditalResult; inicial: StudyProfile } | null>(null)
+  const [gerando, setGerando] = useState(false)
 
   const load = useCallback(async () => {
     const r = await editalApi.status()
@@ -63,12 +66,23 @@ export function EditalPanel() {
     load()
   }
 
+  // Antes de baixar, o aluno responde o questionário aqui; o arquivo já abre com o plano montado
   async function download(id: string) {
     setBusy(id)
     setError(null)
-    const msg = await downloadStudyFile(id)
+    const r = await loadStudyData(id)
     setBusy(null)
-    if (msg) setError(msg)
+    if (!r.ok) return setError(r.message)
+    setQuest({ plan: r.plan, result: r.result, inicial: perfilPadrao(r.result, r.nome) })
+  }
+
+  async function finishQuest(perfil: StudyProfile) {
+    if (!quest) return
+    setGerando(true)
+    const msg = await downloadStudyFile(quest.plan, quest.result, perfil)
+    setGerando(false)
+    if (msg) return setError(msg)
+    setQuest(null)
   }
 
   async function retry(id: string) {
@@ -90,13 +104,14 @@ export function EditalPanel() {
 
   return (
     <section aria-labelledby="edital-title" className="space-y-3">
+      {quest && <EditalQuestionario result={quest.result} inicial={quest.inicial} gerando={gerando} onCancel={() => setQuest(null)} onFinish={finishQuest} />}
       <div>
         <h2 id="edital-title" className="text-base font-semibold">
           Edital verticalizado
         </h2>
         <p className="mt-1 text-sm text-slate-400">
           Envie o PDF do edital e o seu cargo. Nossa IA organiza todas as disciplinas e assuntos e você baixa um arquivo de estudos com plano por
-          semanas, feito a partir de um questionário sobre a sua rotina. Funciona sem internet, no computador e no celular.
+          semanas, montado a partir de um questionário sobre a sua rotina, que você responde aqui antes de baixar. Funciona sem internet, no computador e no celular.
         </p>
       </div>
       {error && <Alert tone="error">{error}</Alert>}
@@ -161,7 +176,7 @@ export function EditalPanel() {
               <div className="flex flex-wrap gap-2">
                 {p.status === 'ready' && (
                   <Button size="sm" disabled={busy === p.id} onClick={() => download(p.id)}>
-                    {busy === p.id ? 'Gerando…' : 'Baixar arquivo de estudos'}
+                    {busy === p.id ? 'Abrindo…' : 'Montar meu plano e baixar'}
                   </Button>
                 )}
                 {p.status === 'failed' && (

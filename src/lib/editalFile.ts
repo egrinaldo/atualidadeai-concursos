@@ -6,6 +6,25 @@ export type EditalResult = {
   aviso: string | null
 }
 
+/** Respostas do questionário (mesmo formato do perfil dentro do arquivo de estudos). */
+export type StudyProfile = {
+  nome: string
+  situacao: 'aberto' | 'previsto' | 'sem'
+  dataProva: string
+  dataAlvo: string
+  inicio: string
+  semanas: string
+  horas: Record<number, number>
+  rotinaMin: { rev: number; qrev: number; qdia: number }
+  experiencia: 'iniciante' | 'intermediario' | 'avancado'
+  foco: 'teoria' | 'equilibrado' | 'questoes'
+  ritmo: 'normal'
+  ordem: 'auto' | 'manual'
+  niveis: Record<string, number>
+  pesos: Record<string, number>
+  posicao: Record<string, 'inicio' | 'meio' | 'fim'>
+}
+
 const slug = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'edital'
 
@@ -13,7 +32,7 @@ const slug = (s: string) =>
 export const scriptJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
 
 /** Monta o HTML do arquivo de estudos a partir do modelo aprovado e do resultado da extração. */
-export function buildStudyHtml(template: string, plan: { id: string; created_at: string }, result: EditalResult, aluno = ''): string {
+export function buildStudyHtml(template: string, plan: { id: string; created_at: string }, result: EditalResult, aluno = '', perfil: StudyProfile | null = null): string {
   const meta = {
     id: `aai-${plan.id}`,
     concurso: result.meta.concurso,
@@ -22,6 +41,7 @@ export function buildStudyHtml(template: string, plan: { id: string; created_at:
     situacao: result.meta.situacao,
     dataProva: result.meta.dataProva ?? '',
     aluno: aluno.trim().replace(/\s+/g, ' ').slice(0, 60),
+    perfil,
     geradoEm: plan.created_at.slice(0, 10),
     versao: 1,
   }
