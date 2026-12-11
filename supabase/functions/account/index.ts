@@ -90,13 +90,14 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'export') {
-      const [profile, prefs, subs, pays, emails, deliveries] = await Promise.all([
+      const [profile, prefs, subs, pays, emails, deliveries, plans] = await Promise.all([
         db.from('profiles').select('full_name, email, state, city, terms_accepted_at, created_at, updated_at').eq('id', user.id).maybeSingle(),
         db.from('user_preferences').select('state, city, interests, created_at, updated_at').eq('user_id', user.id).maybeSingle(),
         db.from('subscriptions').select('status, started_at, next_payment_at, cancelled_at, created_at').eq('user_id', user.id).order('created_at'),
         db.from('payments').select('amount, currency, status, paid_at, created_at').eq('user_id', user.id).order('created_at'),
         db.from('email_log').select('kind, subject, status, created_at').eq('user_id', user.id).order('created_at'),
         db.from('document_deliveries').select('channel, status, sent_at, created_at').eq('user_id', user.id).order('created_at'),
+        db.from('study_plans').select('cargo, file_name, status, created_at, deleted_at').eq('user_id', user.id).order('created_at'),
       ])
       const { data: lead } = await db.from('leads').select('name, email, state, city, source, created_at').eq('email', (user.email ?? '').toLowerCase()).maybeSingle()
       return json({
@@ -108,6 +109,7 @@ Deno.serve(async (req) => {
         payments: pays.data ?? [],
         emails_sent: emails.data ?? [],
         documents_delivered: deliveries.data ?? [],
+        study_plans: plans.data ?? [],
         lead,
       })
     }
@@ -130,6 +132,9 @@ Deno.serve(async (req) => {
       // Cópias personalizadas (têm nome e e-mail impressos)
       const { data: files } = await db.storage.from('documents').list(`personalizados/${user.id}`, { limit: 1000 })
       if (files?.length) await db.storage.from('documents').remove(files.map((f) => `personalizados/${user.id}/${f.name}`))
+      // PDFs de editais enviados (os registros caem em cascata com o usuário)
+      const { data: editais } = await db.storage.from('editais').list(user.id, { limit: 1000 })
+      if (editais?.length) await db.storage.from('editais').remove(editais.map((f) => `${user.id}/${f.name}`))
       await db.from('email_log').delete().eq('user_id', user.id)
       await db.from('leads').delete().eq('email', user.email.toLowerCase())
       // payments.user_id e subscription_id viram null (FK "on delete set null"); o restante cai em cascata

@@ -7,6 +7,7 @@ import { composeJob } from './compose.ts'
 import { healthcheck } from './healthcheck.ts'
 import { cleanupJob } from './cleanup.ts'
 import { deliverJob } from './deliver.ts'
+import { editalJob } from './edital.ts'
 import { personalizeJob } from './personalize.ts'
 import { renderJob } from './render.ts'
 import { reviewJob } from './review.ts'
@@ -31,4 +32,5 @@ export const handlers: Partial<Record<JobType, JobHandler>> = {
   synthesize: synthesizeJob,
   compose: composeJob,
   render: renderJob,
+  edital: editalJob,
 }

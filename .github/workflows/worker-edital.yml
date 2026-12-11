@@ -1,0 +1,38 @@
+# Edital verticalizado: processa os PDFs enviados pelos alunos (texto → conteúdo programático do cargo → IA).
+# Disparo: pela Edge Function "edital" assim que o aluno envia (via Supabase dispatch_workflow) e, como reserva,
+# pelo pg_cron a cada 10 min quando houver edital esperando. Sem agendamento próprio no GitHub.
+name: worker-edital
+on:
+  workflow_dispatch:
+    inputs:
+      origem:
+        description: 'Quem disparou (site, agendador ou manual)'
+        required: false
+        default: manual
+permissions:
+  contents: read
+concurrency:
+  group: worker-edital
+  cancel-in-progress: false
+jobs:
+  edital:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      # Processa até 10 editais por rodada (quem chegar durante a rodada entra na próxima)
+      - run: npm run job -- run edital 10
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
