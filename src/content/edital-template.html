@@ -684,7 +684,7 @@ function defaultProfile(){
   return { nome: EDITAL_META.aluno || '', semanas:'', situacao: EDITAL_META.situacao==='aberto' ? 'aberto' : EDITAL_META.situacao==='previsto' ? 'previsto' : 'sem',
     dataProva: EDITAL_META.dataProva || '', dataAlvo:'', inicio: today(),
     horas:{0:0,1:2,2:2,3:2,4:2,5:2,6:3}, experiencia:'iniciante', foco:'equilibrado', ritmo:'normal',
-    rotinaMin:{ rev:20, qrev:15, qdia:30 }, ordem:'auto', posicao,
+    rotinaMin:{ rev:20, qrev:15, qdia:30 }, rotinaModo:'dentro', ordem:'auto', posicao,
     niveis, pesos };
 }
 function perfilDoSiteValido(p){
@@ -697,6 +697,7 @@ function perfilDoSiteValido(p){
 function completaPerfil(o){
   if(!o.rotinaMin) o.rotinaMin = { rev:20, qrev:15, qdia:30 };
   if(!o.ordem) o.ordem = 'auto';
+  if(o.rotinaModo !== 'extra') o.rotinaModo = 'dentro';
   if(!o.posicao) o.posicao = {};
   EDITAL.forEach(d => { if(!o.posicao[d.id]) o.posicao[d.id] = 'meio'; });
   return o;
@@ -761,6 +762,11 @@ function renderOB(){
     h = `<h2>Sua rotina</h2><p class="lead">Quantas horas por dia você consegue estudar de verdade? Seja realista: um plano possível vale mais que um plano ideal.</p>
     <div class="hours">${[1,2,3,4,5,6,0].map(d=>`<div class="f"><label>${DOW[d]}</label><input type="number" class="inp" min="0" max="16" step="0.5" value="${OB.horas[d]}" oninput="OB.horas[${d}]=+this.value||0;obResumoDia()"></div>`).join('')}</div>
     <div class="small muted">Total por semana: <b id="ob-tot" style="color:#fff">${hLabel(tot)}</b></div>
+    <div class="lbl" style="margin:6px 0 0">O tempo de revisão e questões é:</div>
+    <div class="opts">
+      ${obOpt('rotinaModo','dentro','⏱️ Dentro das horas acima','Revisões e questões saem das horas de estudo que você informou.')}
+      ${obOpt('rotinaModo','extra','➕ Um tempo a mais','Além das horas acima: um tempo só para revisão e questões (da revisão e das matérias do dia).')}
+    </div>
     <div class="lbl" style="margin:6px 0 0">Em cada dia de estudo, quanto tempo (em minutos) vai para:</div>
     <div class="f-row f-row3">
       ${campo('rev','Revisões','Assuntos concluídos, revistos 1, 7 e 30 dias depois.')}
@@ -826,7 +832,9 @@ function obResumoDia(){
   const ex = dias.map(d => ({ d, sp: splitDia(OB, +OB.horas[d]) }));
   const reduz = ex.filter(x => x.sp.reduzido).map(x => DOW[x.d]);
   const x = ex[0];
-  box.innerHTML = `Exemplo de ${DOW[x.d]} (${hLabel(+OB.horas[x.d])}): <b>&nbsp;${hLabel(x.sp.novo)} de assuntos novos</b>, ${hLabel(x.sp.rev)} de revisões, ${hLabel(x.sp.qrev)} de questões de revisão e ${hLabel(x.sp.qdia)} de questões do dia.` +
+  box.innerHTML = (OB.rotinaModo === 'extra'
+      ? `Exemplo de ${DOW[x.d]}: <b>&nbsp;${hLabel(x.sp.novo)} de assuntos novos</b> + ${hLabel(x.sp.total - x.sp.novo)} a mais de revisões e questões (${hLabel(x.sp.rev)} de revisões, ${hLabel(x.sp.qrev)} de questões de revisão e ${hLabel(x.sp.qdia)} de questões do dia) = <b>&nbsp;${hLabel(x.sp.total)} no dia</b>.`
+      : `Exemplo de ${DOW[x.d]} (${hLabel(+OB.horas[x.d])}): <b>&nbsp;${hLabel(x.sp.novo)} de assuntos novos</b>, ${hLabel(x.sp.rev)} de revisões, ${hLabel(x.sp.qrev)} de questões de revisão e ${hLabel(x.sp.qdia)} de questões do dia.`) +
     (reduz.length ? `<br>Nos dias curtos (${reduz.join(', ')}), revisões e questões são reduzidas na mesma proporção para sobrar pelo menos 30% do dia para assuntos novos.` : '');
 }
 function finishOB(){
@@ -855,11 +863,13 @@ function weekHours(p){ return [0,1,2,3,4,5,6].reduce((s,d)=>s+(+p.horas[d]||0),0
 // o resto é para assuntos novos (no mínimo 30% do dia; se não couber, os blocos encolhem juntos).
 function splitDia(p, horas){
   horas = +horas || 0;
-  if(horas <= 0) return { novo:0, rev:0, qrev:0, qdia:0, reduzido:false };
+  if(horas <= 0) return { novo:0, rev:0, qrev:0, qdia:0, reduzido:false, total:0 };
   const m = p.rotinaMin || { rev:20, qrev:15, qdia:30 };
   let rev = (+m.rev||0)/60, qrev = (+m.qrev||0)/60, qdia = (+m.qdia||0)/60, blocos = rev+qrev+qdia, reduzido = false;
+  // Tempo a mais: revisões e questões ficam além das horas informadas (todas as horas vão para assuntos novos)
+  if(p.rotinaModo === 'extra') return { novo: horas, rev, qrev, qdia, reduzido:false, total: horas + blocos };
   if(horas - blocos < horas*.3){ const k = blocos > 0 ? horas*.7/blocos : 0; rev*=k; qrev*=k; qdia*=k; blocos = rev+qrev+qdia; reduzido = true; }
-  return { novo: horas - blocos, rev, qrev, qdia, reduzido };
+  return { novo: horas - blocos, rev, qrev, qdia, reduzido, total: horas };
 }
 function novoSemana(p){ return [0,1,2,3,4,5,6].reduce((s,d)=>s+splitDia(p, p.horas[d]).novo,0); }
 // Sem data de prova: semanas informadas pelo aluno ou calculadas pelas horas disponíveis
@@ -899,7 +909,7 @@ function buildPlan(p){
   for(let i=0;i<nW;i++){
     const ws = addDays(start, i*7), we = addDays(ws, 6);
     // Horas de estudo da semana (só os dias dentro do plano)
-    let cap = 0, capN = 0; for(let d=0; d<7; d++){ const k=addDays(ws,d); if(k < p.inicio || k > end) continue; const hd = +p.horas[parseKey(k).getDay()]||0; cap += hd; capN += splitDia(p, hd).novo; }
+    let cap = 0, capN = 0; for(let d=0; d<7; d++){ const k=addDays(ws,d); if(k < p.inicio || k > end) continue; const hd = +p.horas[parseKey(k).getDay()]||0; const sp = splitDia(p, hd); cap += sp.total; capN += sp.novo; }
     const phase = i >= contentWeeks ? (mode==='sem'?'ciclo':'reta') : i < base ? 'base' : 'conteudo';
     weeks.push({ n:i+1, start:ws, end:we, phase, cap, capNew: phase==='reta'||phase==='ciclo' ? 0 : capN, items:[] });
     if(phase!=='reta' && phase!=='ciclo') capConteudo += capN;
@@ -1026,7 +1036,9 @@ function buildPlan(p){
   const ordemTxt = p.ordem === 'manual'
     ? `As disciplinas seguem a ordem que você escolheu (${['inicio','meio','fim'].map(k => { const n = EDITAL.filter(d => (p.posicao||{})[d.id] === k).length; return n ? `${n} ${({inicio:'primeiro',meio:'no meio',fim:'no final'})[k]}` : ''; }).filter(Boolean).join(', ')}), sem deixar de misturar disciplinas a cada semana.`
     : 'O AtualidadeAI montou a sequência: o conteúdo foi espalhado por todas as semanas, na proporção das horas de cada uma, e todas as disciplinas avançam juntas no mesmo ritmo.';
-  const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana. Em cada dia de estudo ficam reservados ${+m.rev||0} min para revisões (1, 7 e 30 dias depois de cada assunto concluído), ${+m.qrev||0} min para questões de revisão e ${+m.qdia||0} min para questões das disciplinas do dia; o restante, ${hLabel(novoSemana(p))} por semana, é para assuntos novos. ${ordemTxt} Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível, a importância da disciplina e sua experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}.`;
+  const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana. ${p.rotinaModo === 'extra'
+    ? `Todas essas horas são para assuntos novos e, em cada dia de estudo, há um tempo a mais de ${+m.rev||0} min de revisões (1, 7 e 30 dias depois de cada assunto concluído), ${+m.qrev||0} min de questões de revisão e ${+m.qdia||0} min de questões das disciplinas do dia.`
+    : `Em cada dia de estudo ficam reservados ${+m.rev||0} min para revisões (1, 7 e 30 dias depois de cada assunto concluído), ${+m.qrev||0} min para questões de revisão e ${+m.qdia||0} min para questões das disciplinas do dia; o restante, ${hLabel(novoSemana(p))} por semana, é para assuntos novos.`} ${ordemTxt} Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível, a importância da disciplina e sua experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}.`;
   return { engine:ENGINE, createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
 }
 function distributeDays(p, end, wk){
@@ -1034,7 +1046,7 @@ function distributeDays(p, end, wk){
   // dias da semana, na proporção do tempo de cada dia; um assunto que não cabe no dia continua no
   // dia seguinte (parte 1, parte 2…). Blocos fixos (questões do dia/revisão) ficam no seu dia.
   const final = wk.phase === 'reta' || wk.phase === 'ciclo';
-  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; const hd = ok ? (+p.horas[parseKey(k).getDay()]||0) : 0; days.push({k, cap: final ? hd : splitDia(p, hd).novo, used:0, n:0}); }
+  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; const hd = ok ? (+p.horas[parseKey(k).getDay()]||0) : 0; const sp = splitDia(p, hd); days.push({k, cap: final ? sp.total : sp.novo, used:0, n:0}); }
   const active = days.filter(d => d.cap > 0);
   // junta partes de um mesmo assunto/revisão (replanejar ou adiar não multiplica partes)
   const fixos = wk.items.filter(it => it.fixo), juntos = [], idx = {};
@@ -1179,7 +1191,7 @@ function daysHTML(wk){
   return [0,1,2,3,4,5,6].map(i => {
     const k = addDays(wk.start, i), dow = parseKey(k).getDay();
     const out = k < S.plan.start || k > S.plan.end || k < p.inicio;
-    const cap = out ? 0 : (+p.horas[dow]||0);
+    const cap = out ? 0 : splitDia(p, +p.horas[dow]||0).total;
     const items = wk.items.filter(it => it.day === k), revs = S.revs.filter(r => r.date === k);
     const h = items.reduce((s,it)=>s+it.h,0);
     return `<div class="day${k===t?' today':''}${cap===0?' off':''}"><div class="day-h"><span class="day-n">${DOW[dow]} ${fmtD(k)}</span><span class="day-c">${cap?hLabel(h)+' / '+hLabel(cap):'folga'}</span></div>${items.map(it=>taskHTML(it,wk)).join('')}${revs.map(revTaskHTML).join('')}</div>`;
@@ -1324,7 +1336,7 @@ function renderPerfil(){
       <div><span class="muted">Aluno</span><br><b>${esc(p.nome||'—')}</b></div>
       <div><span class="muted">Situação</span><br><b>${sit}</b>${p.situacao==='aberto'?' · prova '+fmtDY(p.dataProva):p.dataAlvo?' · previsão '+fmtDY(p.dataAlvo):semDataDeProva(p)?(+p.semanas>0?' · '+p.semanas+' semanas escolhidas':' · semanas calculadas pelas horas'):''}</div>
       <div><span class="muted">Plano</span><br><b>${S.plan.weeks.length} semanas</b> · ${fmtDY(S.plan.start)} a ${fmtDY(S.plan.end)}</div>
-      <div><span class="muted">Rotina</span><br><b>${hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0))}/semana</b> · por dia: ${+(p.rotinaMin||{}).rev||0} min revisões, ${+(p.rotinaMin||{}).qrev||0} min questões de revisão, ${+(p.rotinaMin||{}).qdia||0} min questões do dia</div>
+      <div><span class="muted">Rotina</span><br><b>${hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0))}/semana</b> · ${p.rotinaModo==='extra'?'tempo a mais por dia':'por dia, dentro das horas'}: ${+(p.rotinaMin||{}).rev||0} min revisões, ${+(p.rotinaMin||{}).qrev||0} min questões de revisão, ${+(p.rotinaMin||{}).qdia||0} min questões do dia</div>
       <div><span class="muted">Ordem</span><br><b>${p.ordem==='manual'?'Escolhida por você':'Montada pelo AtualidadeAI'}</b></div>
       <div><span class="muted">Estilo</span><br><b>${({teoria:'Teoria primeiro',equilibrado:'Equilibrado',questoes:'Muitas questões'})[p.foco]}</b> · ${({iniciante:'primeiro concurso',intermediario:'já estudou',avancado:'experiente'})[p.experiencia]}</div>
     </div>
