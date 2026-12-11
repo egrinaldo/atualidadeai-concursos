@@ -119,8 +119,8 @@ export function EditalPanel() {
       {quota && !quota.canCreate ? (
         <div className="rounded-2xl border border-brand-400/30 bg-brand-500/10 p-4 text-sm text-brand-200">
           Você já usou o seu edital gratuito. Com a assinatura, você gera editais verticalizados para quantos concursos quiser.{' '}
-          <a href="/#planos" className="font-semibold text-white underline">
-            Ver assinatura
+          <a href="#assinatura" className="font-semibold text-white underline">
+            Assinar agora
           </a>
         </div>
       ) : (
