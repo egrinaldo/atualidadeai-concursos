@@ -1,5 +1,6 @@
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { EditalPromo } from '@/components/promo/EditalPromo'
 import { Benefits } from '@/components/sections/Benefits'
 import { Coverage } from '@/components/sections/Coverage'
 import { Faq } from '@/components/sections/Faq'
@@ -35,6 +36,7 @@ export function Home() {
         <FinalCta />
       </main>
       <Footer />
+      <EditalPromo />
     </>
   )
 }
