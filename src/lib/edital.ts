@@ -38,12 +38,25 @@ export async function sendEdital(cargo: string, file: File): Promise<{ ok: true;
   return { ok: true, id: c.data.id }
 }
 
+/** Nome do cadastro (aparece no arquivo de estudos; o aluno pode trocar no questionário). */
+async function studentName(): Promise<string> {
+  try {
+    const db = getSupabase()
+    const { data: u } = await db.auth.getUser()
+    if (!u.user) return ''
+    const { data } = await db.from('profiles').select('full_name').eq('id', u.user.id).maybeSingle()
+    return (data?.full_name as string | undefined) ?? ''
+  } catch {
+    return ''
+  }
+}
+
 /** Baixa o arquivo pronto (gerado no navegador; o modelo é carregado só neste momento). */
 export async function downloadStudyFile(id: string): Promise<string | null> {
   const r = await editalApi.get(id)
   if (!r.ok) return r.message
   const { default: template } = await import('@/content/edital-template.html?raw')
-  const html = buildStudyHtml(template, r.data, r.data.result)
+  const html = buildStudyHtml(template, r.data, r.data.result, await studentName())
   const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
