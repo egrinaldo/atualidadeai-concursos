@@ -85,10 +85,9 @@ function Connected({ token, onLeave }: { token: string; onLeave: () => void }) {
       if (v.ok) setVideos(v.data.videos)
       const err = !p.ok ? p.message : !v.ok ? v.message : null
       setError(err)
-      if (err && /Conectar TikTok/.test(err)) onLeave()
       setBusy(false)
     })
-  }, [token, onLeave])
+  }, [token])
   useEffect(load, [load])
 
   return (
@@ -106,7 +105,16 @@ function Connected({ token, onLeave }: { token: string; onLeave: () => void }) {
           </div>
         }
       >
-        {error && <Alert tone="error">{error}</Alert>}
+        {error && (
+          <div className="mb-4 space-y-3">
+            <Alert tone="error">{error}</Alert>
+            {/expirou/.test(error) && (
+              <Button size="sm" onClick={onLeave}>
+                Conectar de novo
+              </Button>
+            )}
+          </div>
+        )}
         {profile && (
           <div className="flex items-center gap-4">
             {profile.avatar_url ? (

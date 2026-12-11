@@ -12,7 +12,8 @@
 export const AUTHORIZE_URL = 'https://www.tiktok.com/v2/auth/authorize/'
 export const API = 'https://open.tiktokapis.com/v2/'
 export const SCOPES = ['user.info.basic', 'user.info.stats', 'video.list', 'video.upload']
-export const USER_FIELDS = 'open_id,avatar_url,display_name,username,follower_count,following_count,likes_count,video_count'
+// Só campos de user.info.basic e user.info.stats ("username" exigiria o escopo user.info.profile).
+export const USER_FIELDS = 'open_id,avatar_url,display_name,follower_count,following_count,likes_count,video_count'
 export const VIDEO_FIELDS = 'id,title,create_time,cover_image_url,share_url,duration,view_count,like_count,comment_count,share_count'
 export const STATE_TTL_MS = 15 * 60 * 1000
 /** Limite do envio pelo painel (o TikTok aceita até 64 MB num único bloco). */
@@ -166,6 +167,11 @@ export function mapVideos(body: unknown): { videos: Video[]; cursor: number | nu
     cursor: typeof d.cursor === 'number' ? d.cursor : null,
     has_more: Boolean(d.has_more),
   }
+}
+
+/** O token deixou de valer (expirou ou foi revogado)? Outros erros não derrubam a conexão. */
+export function isTokenInvalid(err: string | null): boolean {
+  return Boolean(err && /access_token_invalid|token_expired|invalid_token|access_token_expired/i.test(err))
 }
 
 /** Token de acesso do TikTok: formato esperado, sem espaços nem quebras. */
