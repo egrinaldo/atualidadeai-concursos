@@ -42,6 +42,8 @@ export function buildStudyHtml(template: string, plan: { id: string; created_at:
     dataProva: result.meta.dataProva ?? '',
     aluno: aluno.trim().replace(/\s+/g, ' ').slice(0, 60),
     perfil,
+    // identifica este download: ao abrir, respostas novas substituem o plano salvo antes no navegador
+    perfilId: perfil ? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}` : null,
     geradoEm: plan.created_at.slice(0, 10),
     versao: 1,
   }
