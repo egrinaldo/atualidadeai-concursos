@@ -25,6 +25,7 @@ import {
   checkVideo,
   contentRange,
   isAccessToken,
+  isTokenInvalid,
   makeState,
   mapProfile,
   mapVideos,
@@ -70,7 +71,7 @@ async function tiktok(path: string, init: RequestInit & { token?: string } = {})
   }
   const err = apiError(body) ?? (body.error && typeof body.error === 'string' ? `${body.error}: ${body.error_description ?? ''}` : null)
   if (!res.ok || err) {
-    if (res.status === 401 || /access_token_invalid|token.*expired/i.test(err ?? '')) throw new TikTokError('reconnect')
+    if (isTokenInvalid(err)) throw new TikTokError('reconnect')
     throw new TikTokError(err ?? `HTTP ${res.status}`)
   }
   return body

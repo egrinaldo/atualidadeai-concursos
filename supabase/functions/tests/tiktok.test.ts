@@ -9,6 +9,8 @@ import {
   checkVideo,
   contentRange,
   isAccessToken,
+  isTokenInvalid,
+  USER_FIELDS,
   makeState,
   mapProfile,
   mapVideos,
@@ -95,4 +97,11 @@ Deno.test('formato do token de acesso', () => {
   assertEquals(isAccessToken('curto'), false)
   assertEquals(isAccessToken('act.com espaco ' + 'a'.repeat(30)), false)
   assertEquals(isAccessToken(undefined), false)
+})
+
+Deno.test('campos do perfil só dos escopos pedidos; só token inválido derruba a conexão', () => {
+  assertEquals(USER_FIELDS.includes('username'), false)
+  assertEquals(isTokenInvalid('access_token_invalid: The access token is invalid'), true)
+  assertEquals(isTokenInvalid('scope_not_authorized: x'), false)
+  assertEquals(isTokenInvalid(null), false)
 })
