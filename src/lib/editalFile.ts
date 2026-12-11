@@ -13,7 +13,7 @@ const slug = (s: string) =>
 export const scriptJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
 
 /** Monta o HTML do arquivo de estudos a partir do modelo aprovado e do resultado da extração. */
-export function buildStudyHtml(template: string, plan: { id: string; created_at: string }, result: EditalResult): string {
+export function buildStudyHtml(template: string, plan: { id: string; created_at: string }, result: EditalResult, aluno = ''): string {
   const meta = {
     id: `aai-${plan.id}`,
     concurso: result.meta.concurso,
@@ -21,6 +21,7 @@ export function buildStudyHtml(template: string, plan: { id: string; created_at:
     banca: result.meta.banca ?? '—',
     situacao: result.meta.situacao,
     dataProva: result.meta.dataProva ?? '',
+    aluno: aluno.trim().replace(/\s+/g, ' ').slice(0, 60),
     geradoEm: plan.created_at.slice(0, 10),
     versao: 1,
   }
