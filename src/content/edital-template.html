@@ -235,6 +235,9 @@ select.inp option{background:var(--navy-900)}
 .lv-h{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
 .lv-n{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;min-width:0}
 .lv-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-man{grid-template-columns:minmax(0,1fr) 150px 120px 170px}
+.lv-c{display:block;min-width:0}
+.lv-cl{display:none;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:3px}
 .ob-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
 .ob-err{color:var(--bad);font-size:12.5px;min-height:16px}
 
@@ -258,10 +261,45 @@ select.inp option{background:var(--navy-900)}
   .top{padding:0 16px}.page{padding:18px 16px 60px}
   .hero{flex-direction:column;align-items:stretch}
   .days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .day.off{min-height:0}
   .hours{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .lv{grid-template-columns:minmax(0,1fr) 120px}
-  .lv .lv-p,.lv .lv-hp{display:none}
+  .lv,.lv-man{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+  .lv-man{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lv .lv-h{display:none}
+  .lv .lv-n{grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+  .lv .lv-cl{display:block}
+  .wk-row{flex-wrap:wrap}
   .disc-stats .ds{display:none}
+}
+@media(max-width:600px){
+  .top{height:54px;padding:0 12px}.top h1{font-size:15px}
+  #saved-at{display:none}
+  .page{padding:14px 12px 70px;gap:14px}
+  .card{padding:16px 14px;border-radius:16px}
+  .days{grid-template-columns:1fr}
+  .day{min-height:0}
+  .day.off{display:none}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hero{gap:16px}.hero-pct{font-size:36px}
+  .hero-stats{justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .hours{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .lv-man{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lv-man .lv-c:last-child{grid-column:1/-1}
+  .ob{padding:0;align-items:stretch}
+  .ob-box{max-height:100vh;height:100%;border-radius:0;padding:18px 16px;border:0}
+  .ob h2{font-size:19px}
+  .opts{grid-template-columns:1fr}
+  .f-row{grid-template-columns:1fr}
+  .disc-h{padding:12px 12px;gap:10px;flex-wrap:wrap}
+  .disc-sub .bar{width:70px}
+  .disc-b{padding:0 8px 12px}
+  table{font-size:12px} th,td{padding:7px 6px}
+  .wk-head .btn{padding:7px 10px}
+  .wk-dates{width:auto}
+  .toast{left:12px;right:12px;bottom:12px;text-align:center}
+  .modal{padding:12px}
+  .btn{min-height:40px}
+  input,select{font-size:16px!important}
 }
 @media print{.side,.top,.ob,.toast{display:none!important}.main{margin:0}.page{display:flex!important;page-break-after:always}}
 </style>
@@ -642,13 +680,21 @@ function importBackup(inp){
 let OB = null, obI = 0;
 const OB_STEPS = ['situacao','rotina','perfil','disciplinas','resumo'];
 function defaultProfile(){
-  const niveis={}, pesos={}; EDITAL.forEach(d=>{ niveis[d.id]=1; pesos[d.id]=2; });
+  const niveis={}, pesos={}, posicao={}; EDITAL.forEach(d=>{ niveis[d.id]=1; pesos[d.id]=2; posicao[d.id]='meio'; });
   return { nome: EDITAL_META.aluno || '', semanas:'', situacao: EDITAL_META.situacao==='aberto' ? 'aberto' : EDITAL_META.situacao==='previsto' ? 'previsto' : 'sem',
     dataProva: EDITAL_META.dataProva || '', dataAlvo:'', inicio: today(),
     horas:{0:0,1:2,2:2,3:2,4:2,5:2,6:3}, experiencia:'iniciante', foco:'equilibrado', ritmo:'normal',
+    rotinaMin:{ rev:20, qrev:15, qdia:30 }, ordem:'auto', posicao,
     niveis, pesos };
 }
-function openOB(){ OB = JSON.parse(JSON.stringify(S.profile || defaultProfile())); if(!OB.nome && EDITAL_META.aluno) OB.nome = EDITAL_META.aluno; if(!OB.inicio || OB.inicio < today()) OB.inicio = today(); obI = 0; $('ob').classList.add('on'); renderOB(); }
+function completaPerfil(o){
+  if(!o.rotinaMin) o.rotinaMin = { rev:20, qrev:15, qdia:30 };
+  if(!o.ordem) o.ordem = 'auto';
+  if(!o.posicao) o.posicao = {};
+  EDITAL.forEach(d => { if(!o.posicao[d.id]) o.posicao[d.id] = 'meio'; });
+  return o;
+}
+function openOB(){ OB = JSON.parse(JSON.stringify(S.profile || defaultProfile())); if(!OB.nome && EDITAL_META.aluno) OB.nome = EDITAL_META.aluno; completaPerfil(OB); if(!OB.inicio || OB.inicio < today()) OB.inicio = today(); obI = 0; $('ob').classList.add('on'); renderOB(); }
 function closeOB(){ $('ob').classList.remove('on'); }
 function obStep(dir){
   if(dir > 0){ const err = obValidate(); $('ob-err').textContent = err || ''; if(err) return; }
@@ -670,6 +716,7 @@ function obValidate(){
     const tot = Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0);
     if(tot <= 0) return 'Informe quantas horas você consegue estudar em pelo menos um dia.';
     if(Object.values(OB.horas).some(v => +v > 16)) return 'No máximo 16 horas por dia.';
+    const m = OB.rotinaMin; if(['rev','qrev','qdia'].some(k => !(+m[k] >= 0 && +m[k] <= 240))) return 'Os tempos de revisão e questões vão de 0 a 240 minutos por dia.';
   }
   return '';
 }
@@ -702,15 +749,18 @@ function renderOB(){
   }
   if(st === 'rotina'){
     const tot = Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0);
+    const m = OB.rotinaMin;
+    const campo = (k, rot, dica) => `<div class="f"><label>${rot}</label><input type="number" class="inp" min="0" max="240" step="5" value="${m[k]}" oninput="OB.rotinaMin['${k}']=+this.value||0;obResumoDia()"><span class="small muted">${dica}</span></div>`;
     h = `<h2>Sua rotina</h2><p class="lead">Quantas horas por dia você consegue estudar de verdade? Seja realista: um plano possível vale mais que um plano ideal.</p>
-    <div class="hours">${[1,2,3,4,5,6,0].map(d=>`<div class="f"><label>${DOW[d]}</label><input type="number" class="inp" min="0" max="16" step="0.5" value="${OB.horas[d]}" oninput="OB.horas[${d}]=+this.value||0;document.getElementById('ob-tot').textContent=hLabel(Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0))"></div>`).join('')}</div>
-    <div class="small muted">Total por semana: <b id="ob-tot" style="color:#fff">${hLabel(tot)}</b> · 20% desse tempo fica reservado para revisões.</div>
-    <div class="lbl" style="margin:6px 0 0">Ritmo</div>
-    <div class="opts">
-      ${obOpt('ritmo','leve','🌱 Leve','Menos assuntos por semana, mais folga para imprevistos.')}
-      ${obOpt('ritmo','normal','⚖️ Normal','Equilíbrio entre avanço e revisão.')}
-      ${obOpt('ritmo','intenso','🚀 Intenso','Avança mais rápido; exige constância.')}
-    </div>`;
+    <div class="hours">${[1,2,3,4,5,6,0].map(d=>`<div class="f"><label>${DOW[d]}</label><input type="number" class="inp" min="0" max="16" step="0.5" value="${OB.horas[d]}" oninput="OB.horas[${d}]=+this.value||0;obResumoDia()"></div>`).join('')}</div>
+    <div class="small muted">Total por semana: <b id="ob-tot" style="color:#fff">${hLabel(tot)}</b></div>
+    <div class="lbl" style="margin:6px 0 0">Em cada dia de estudo, quanto tempo (em minutos) vai para:</div>
+    <div class="f-row f-row3">
+      ${campo('rev','Revisões','Assuntos concluídos, revistos 1, 7 e 30 dias depois.')}
+      ${campo('qrev','Questões de revisão','Questões de assuntos que você já estudou.')}
+      ${campo('qdia','Questões do dia','Questões das disciplinas estudadas no dia.')}
+    </div>
+    <div class="hint" id="ob-dia"></div>`;
   }
   if(st === 'perfil'){
     h = `<h2>Seu perfil de estudo</h2><p class="lead">Isso ajusta o tempo de cada assunto e o equilíbrio entre teoria e questões.</p>
@@ -728,11 +778,20 @@ function renderOB(){
     </div>`;
   }
   if(st === 'disciplinas'){
+    const man = OB.ordem === 'manual';
+    const sel = (rot, arr, cur, on) => `<label class="lv-c"><span class="lv-cl">${rot}</span><select class="inp" aria-label="${rot}" onchange="${on}">${arr.map(([v,l])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${l}</option>`).join('')}</select></label>`;
     h = `<h2>Disciplinas</h2><p class="lead">Diga seu nível em cada uma e quanto ela pesa para você. Disciplinas fracas e importantes recebem mais tempo.</p>
-    <div class="lv"><div class="lv-h">Disciplina</div><div class="lv-h">Seu nível</div><div class="lv-h lv-hp">Importância</div>
-    ${EDITAL.map(d=>`<div class="lv-n"><i class="dot" style="background:${corOf(d.id)}"></i><span title="${esc(d.nome)}">${esc(d.nome)}</span></div>
-      <select class="inp" onchange="OB.niveis['${d.id}']=+this.value">${[[1,'Fraco / nunca vi'],[2,'Médio'],[3,'Forte']].map(([v,l])=>`<option value="${v}" ${OB.niveis[d.id]==v?'selected':''}>${l}</option>`).join('')}</select>
-      <select class="inp lv-p" onchange="OB.pesos['${d.id}']=+this.value">${[[1,'Baixa'],[2,'Normal'],[3,'Alta']].map(([v,l])=>`<option value="${v}" ${OB.pesos[d.id]==v?'selected':''}>${l}</option>`).join('')}</select>`).join('')}
+    <div class="lbl" style="margin:0">Ordem das disciplinas</div>
+    <div class="opts">
+      ${obOpt('ordem','auto','🤖 O AtualidadeAI monta a sequência','Disciplinas de base primeiro (quando o edital não saiu) e todas avançando juntas.')}
+      ${obOpt('ordem','manual','✋ Eu escolho o que vem primeiro','Você diz quais disciplinas quer começar logo e quais deixar para o final.')}
+    </div>
+    <div class="lv${man?' lv-man':''}">
+      <div class="lv-h">Disciplina</div><div class="lv-h">Seu nível</div><div class="lv-h">Importância</div>${man?'<div class="lv-h">Quando estudar</div>':''}
+      ${EDITAL.map(d=>`<div class="lv-n"><i class="dot" style="background:${corOf(d.id)}"></i><span title="${esc(d.nome)}">${esc(d.nome)}</span></div>
+      ${sel('Seu nível', [[1,'Fraco / nunca vi'],[2,'Médio'],[3,'Forte']], OB.niveis[d.id], `OB.niveis['${d.id}']=+this.value`)}
+      ${sel('Importância', [[1,'Baixa'],[2,'Normal'],[3,'Alta']], OB.pesos[d.id], `OB.pesos['${d.id}']=+this.value`)}
+      ${man ? sel('Quando estudar', [['inicio','Começar primeiro'],['meio','No meio'],['fim','Deixar para o final']], OB.posicao[d.id], `OB.posicao['${d.id}']=this.value`) : ''}`).join('')}
     </div>`;
   }
   if(st === 'resumo'){
@@ -749,6 +808,19 @@ function renderOB(){
     <div class="small muted" style="line-height:1.6">${prev.how}</div>`;
   }
   $('ob-body').innerHTML = h;
+  if(st === 'rotina') obResumoDia();
+}
+function obResumoDia(){
+  const tot = Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0);
+  const e = $('ob-tot'); if(e) e.textContent = hLabel(tot);
+  const box = $('ob-dia'); if(!box) return;
+  const dias = [1,2,3,4,5,6,0].filter(d => +OB.horas[d] > 0);
+  if(!dias.length){ box.innerHTML = 'Informe as horas de pelo menos um dia.'; return; }
+  const ex = dias.map(d => ({ d, sp: splitDia(OB, +OB.horas[d]) }));
+  const reduz = ex.filter(x => x.sp.reduzido).map(x => DOW[x.d]);
+  const x = ex[0];
+  box.innerHTML = `Exemplo de ${DOW[x.d]} (${hLabel(+OB.horas[x.d])}): <b>&nbsp;${hLabel(x.sp.novo)} de assuntos novos</b>, ${hLabel(x.sp.rev)} de revisões, ${hLabel(x.sp.qrev)} de questões de revisão e ${hLabel(x.sp.qdia)} de questões do dia.` +
+    (reduz.length ? `<br>Nos dias curtos (${reduz.join(', ')}), revisões e questões são reduzidas na mesma proporção para sobrar pelo menos 30% do dia para assuntos novos.` : '');
 }
 function finishOB(){
   const had = !!S.profile;
@@ -762,22 +834,31 @@ function finishOB(){
 // ════════════════════════════════════════════════════════════════
 const FOCO = { teoria:[.7,.3], equilibrado:[.5,.5], questoes:[.3,.7] };
 const EXP = { iniciante:1.25, intermediario:1, avancado:.8 };
-const RITMO = { leve:.7, normal:.8, intenso:.9 };     // parte da semana para conteúdo novo (o resto: revisões)
 const NIVEL_H = { 1:1.4, 2:1, 3:.65 };                // multiplicador de horas por nível
 
 const PESO_H = { 1:.85, 2:1, 3:1.2 };                  // importância da disciplina para o aluno
 const MAX_H = 4;                                        // teto de horas por assunto (o resto vira revisão e questões)
-const maxDayHours = p => Math.max(...[0,1,2,3,4,5,6].map(d => +p.horas[d]||0), .75);
 
 function topicHours(t, p){
   const base = 2 * (NIVEL_H[p.niveis[t.disc]||1]) * (EXP[p.experiencia]||1) * (PESO_H[p.pesos[t.disc]||2]) * (t.nome.length > 90 ? 1.25 : 1);
   return Math.round(base*4)/4;   // múltiplos de 15 min
 }
 function weekHours(p){ return [0,1,2,3,4,5,6].reduce((s,d)=>s+(+p.horas[d]||0),0); }
+// Divide um dia de estudo: revisões, questões de revisão e questões do dia (minutos do aluno);
+// o resto é para assuntos novos (no mínimo 30% do dia; se não couber, os blocos encolhem juntos).
+function splitDia(p, horas){
+  horas = +horas || 0;
+  if(horas <= 0) return { novo:0, rev:0, qrev:0, qdia:0, reduzido:false };
+  const m = p.rotinaMin || { rev:20, qrev:15, qdia:30 };
+  let rev = (+m.rev||0)/60, qrev = (+m.qrev||0)/60, qdia = (+m.qdia||0)/60, blocos = rev+qrev+qdia, reduzido = false;
+  if(horas - blocos < horas*.3){ const k = blocos > 0 ? horas*.7/blocos : 0; rev*=k; qrev*=k; qdia*=k; blocos = rev+qrev+qdia; reduzido = true; }
+  return { novo: horas - blocos, rev, qrev, qdia, reduzido };
+}
+function novoSemana(p){ return [0,1,2,3,4,5,6].reduce((s,d)=>s+splitDia(p, p.horas[d]).novo,0); }
 // Sem data de prova: semanas informadas pelo aluno ou calculadas pelas horas disponíveis
 function autoWeeks(p){
   const need = TOPICS.filter(t => !TS(t.tid).done).reduce((s,t)=>s+topicHours(t,p),0);
-  const porSemana = weekHours(p) * (RITMO[p.ritmo] || .8);
+  const porSemana = novoSemana(p);
   const conteudo = porSemana > 0 ? Math.ceil(need / porSemana) : 12;
   const reta = p.situacao === 'sem' ? (conteudo >= 6 ? 2 : 1) : 0;
   const parcial = mondayOf(p.inicio) !== p.inicio ? 1 : 0;   // a 1ª semana começa no meio
@@ -785,6 +866,7 @@ function autoWeeks(p){
 }
 function semDataDeProva(p){ return p.situacao === 'sem' || (p.situacao === 'previsto' && !p.dataAlvo); }
 function buildPlan(p){
+  completaPerfil(p);
   const start = mondayOf(p.inicio);
   let end, mode = p.situacao, auto = false;
   if(mode === 'aberto') end = addDays(p.dataProva, -1);
@@ -792,13 +874,13 @@ function buildPlan(p){
   else { let n = Math.round(+p.semanas||0); if(!(n > 0)){ n = autoWeeks(p); auto = true; } end = addDays(start, Math.min(104, Math.max(2, n))*7-1); }
   const nW = Math.max(1, Math.ceil((diffDays(start, end)+1)/7));
   const semanal = weekHours(p);
-  const share = RITMO[p.ritmo] || .8;
 
   // Fases
   let reta = 0, base = 0;
   if(mode === 'aberto') reta = nW >= 12 ? 3 : nW >= 8 ? 2 : nW >= 4 ? 1 : 0;
   if(mode === 'previsto') base = Math.min(4, Math.floor(nW/3));
   if(mode === 'sem') { base = Math.min(3, Math.floor(nW/4)); reta = nW >= 8 ? 2 : 1; }
+  if(p.ordem === 'manual') base = 0;   // o aluno escolheu a ordem: não há fase só de disciplinas de base
   const contentWeeks = Math.max(1, nW - reta);
 
   // Assuntos pendentes, com horas estimadas
@@ -809,16 +891,19 @@ function buildPlan(p){
   for(let i=0;i<nW;i++){
     const ws = addDays(start, i*7), we = addDays(ws, 6);
     // Horas de estudo da semana (só os dias dentro do plano)
-    let cap = 0; for(let d=0; d<7; d++){ const k=addDays(ws,d); if(k < p.inicio || k > end) continue; cap += +p.horas[parseKey(k).getDay()]||0; }
+    let cap = 0, capN = 0; for(let d=0; d<7; d++){ const k=addDays(ws,d); if(k < p.inicio || k > end) continue; const hd = +p.horas[parseKey(k).getDay()]||0; cap += hd; capN += splitDia(p, hd).novo; }
     const phase = i >= contentWeeks ? (mode==='sem'?'ciclo':'reta') : i < base ? 'base' : 'conteudo';
-    weeks.push({ n:i+1, start:ws, end:we, phase, cap, capNew: phase==='reta'||phase==='ciclo' ? 0 : cap*share, items:[] });
-    if(phase!=='reta' && phase!=='ciclo') capConteudo += cap*share;
+    weeks.push({ n:i+1, start:ws, end:we, phase, cap, capNew: phase==='reta'||phase==='ciclo' ? 0 : capN, items:[] });
+    if(phase!=='reta' && phase!=='ciclo') capConteudo += capN;
   }
   // Ajusta o tempo de cada assunto ao tempo disponível: comprime se faltar (mínimo 45 min),
   // estica se sobrar (até 1,6× e no máximo 4 h por assunto)
   // (nenhum assunto passa das horas do seu maior dia de estudo, para caber num dia só)
   const fator = necessario > 0 ? Math.min(1.6, capConteudo / necessario) : 1;
-  const tetoH = Math.max(.75, Math.min(MAX_H, maxDayHours(p)));
+  // teto = tempo de assuntos novos de um dia típico (mediana dos dias de estudo), para caber nos dias comuns
+  const novosDia = [0,1,2,3,4,5,6].map(d => splitDia(p, p.horas[d]).novo).filter(x => x > 0).sort((a,b) => a-b);
+  const tipico = novosDia.length ? novosDia[Math.floor((novosDia.length-1)/2)] : .75;
+  const tetoH = Math.max(.75, Math.min(MAX_H, tipico));
   pend.forEach(t => t.hp = Math.min(tetoH, Math.max(.75, Math.round(t.h*fator*4)/4)));
   const needP = pend.reduce((s,t)=>s+t.hp,0);
 
@@ -829,6 +914,10 @@ function buildPlan(p){
   EDITAL.forEach(d => { queues[d.id] = pend.filter(t => t.disc === d.id); totD[d.id] = queues[d.id].reduce((s,t)=>s+t.hp,0); used[d.id] = 0; });
   const ratio = capConteudo > 0 ? Math.min(1, needP / capConteudo) : 0;
   const [ft, fq] = FOCO[p.foco] || FOCO.equilibrado;
+  // Ordem escolhida pelo aluno: cada disciplina tem uma "janela" do plano (fração do conteúdo total)
+  const JANELA = { inicio:[0,.55], meio:[.2,.8], fim:[.45,1] };
+  const jan = d => p.ordem === 'manual' ? (JANELA[(p.posicao||{})[d.id]] || JANELA.meio) : [0,1];
+  const metaDe = (d, frac) => { const [a,b] = jan(d); return totD[d.id] * Math.min(1, Math.max(0, (frac - a)/(b - a))); };
   let alvoAcum = 0, feito = 0;
   weeks.forEach(wk => {
     if(wk.capNew <= 0) return;
@@ -836,10 +925,13 @@ function buildPlan(p){
     let left = Math.min(wk.capNew, alvoAcum - feito), guard = 0, perDisc = {};
     const frac = needP > 0 ? alvoAcum / needP : 1;
     while(left > .25 && guard++ < 300){
-      const cand = EDITAL.filter(d => queues[d.id].length && (wk.phase!=='base' || d.basica) && (perDisc[d.id]||0) < 4);
+      let cand = EDITAL.filter(d => queues[d.id].length && (wk.phase!=='base' || d.basica) && (perDisc[d.id]||0) < 4);
       if(!cand.length) break;
+      // na ordem escolhida, uma disciplina só começa quando chega a sua janela (se nada mais couber, adianta)
+      const naJanela = cand.filter(d => frac >= jan(d)[0] - .02);
+      if(naJanela.length) cand = naJanela;
       // a disciplina mais atrasada em relação à sua meta proporcional vem primeiro
-      cand.sort((a,b) => (totD[b.id]*frac - used[b.id]) - (totD[a.id]*frac - used[a.id]) || w[b.id] - w[a.id]);
+      cand.sort((a,b) => (metaDe(b,frac) - used[b.id]) - (metaDe(a,frac) - used[a.id]) || jan(a)[0] - jan(b)[0] || w[b.id] - w[a.id]);
       const d = cand[0], t = queues[d.id][0];
       if(t.hp - left > t.hp/2 && wk.items.length) break;   // entra se pelo menos metade couber
       queues[d.id].shift(); used[d.id] += t.hp; perDisc[d.id] = (perDisc[d.id]||0)+1; left -= t.hp; feito += t.hp;
@@ -853,7 +945,8 @@ function buildPlan(p){
   sobra.forEach(t => {
     if(!semanasConteudo.length) return;
     const carga = wk => wk.items.reduce((s,it)=>s+it.h,0) / wk.capNew;
-    const wk = semanasConteudo.filter(x => x.phase !== 'base' || discById(t.disc).basica).sort((a,b) => carga(a) - carga(b))[0] || semanasConteudo[semanasConteudo.length-1];
+    const ini = Math.floor(jan(discById(t.disc))[0] * semanasConteudo.length);
+    const wk = semanasConteudo.slice(ini).filter(x => x.phase !== 'base' || discById(t.disc).basica).sort((a,b) => carga(a) - carga(b))[0] || semanasConteudo[semanasConteudo.length-1];
     wk.items.push({ id:'n'+t.tid, kind:'novo', tid:t.tid, disc:t.disc, h:t.hp, ht:Math.round(t.hp*ft*4)/4, hq:Math.round(t.hp*fq*4)/4, extra:true });
   });
   // Tempo livre nas semanas de conteúdo (sobrou hora): revisão + questões das disciplinas já estudadas
@@ -885,32 +978,63 @@ function buildPlan(p){
     const totW = porDisc.reduce((s,d)=>s+w[d.id],0);
     porDisc.forEach(d => wk.items.push({ id:'r'+wk.n+'_'+d.id, kind:'revdisc', disc:d.id, h:Math.min(tetoH, Math.max(.75, Math.round(restante*w[d.id]/totW*4)/4)) }));
   });
+  // Blocos fixos de cada dia de conteúdo: questões do dia e questões de revisão (as revisões 1/7/30
+  // aparecem nos dias certos quando o aluno conclui assuntos; o tempo delas já está reservado)
+  let primeiroDia = null;
+  weeks.forEach(wk => {
+    if(wk.phase === 'reta' || wk.phase === 'ciclo') return;
+    for(let d=0; d<7; d++){
+      const k = addDays(wk.start, d); if(k < p.inicio || k > end) continue;
+      const sp = splitDia(p, p.horas[parseKey(k).getDay()]); if(sp.novo <= 0) continue;
+      if(primeiroDia === null) primeiroDia = k;
+      if(sp.qdia >= 1/12) wk.items.push({ id:'qd'+k, kind:'qdia', disc:null, day:k, fixo:true, h:sp.qdia });
+      if(sp.qrev >= 1/12) wk.items.push({ id:'qr'+k, kind:'qrev', disc:null, day:k, fixo:true, h:sp.qrev });
+    }
+  });
   weeks.forEach(distributeDays.bind(null, p, end));
+  // Blocos sem sentido: questões do dia num dia sem disciplina; questões de revisão antes do 1º assunto
+  let jaEstudou = false;
+  weeks.forEach(wk => {
+    const dias = [...new Set(wk.items.map(i => i.day))].sort();
+    const fora = new Set();
+    dias.forEach(k => {
+      const temConteudo = wk.items.some(i => i.day === k && (i.kind === 'novo' || i.kind === 'revdisc'));
+      wk.items.filter(i => i.day === k).forEach(i => { if((i.kind === 'qdia' && !temConteudo) || (i.kind === 'qrev' && !jaEstudou)) fora.add(i); });
+      if(wk.items.some(i => i.day === k && i.kind === 'novo')) jaEstudou = true;
+    });
+    if(fora.size) wk.items = wk.items.filter(i => !fora.has(i));
+  });
 
   const cobertura = necessario > 0 ? Math.round(capConteudo / necessario * 100) : 100;
   const capacidade = weeks.reduce((s,wk)=>s+wk.cap,0);
   let alert = '';
-  if(cobertura < 80) alert = `⚠️ O tempo disponível cobre cerca de ${cobertura}% do tempo ideal. Cada assunto recebeu menos horas e o foco vai para questões. Se puder, aumente as horas por dia ou o ritmo.`;
+  if(cobertura < 80) alert = `⚠️ O tempo disponível cobre cerca de ${cobertura}% do tempo ideal. Cada assunto recebeu menos horas e o foco vai para questões. Se puder, aumente as horas por dia ou diminua os minutos de revisão e questões.`;
   else if(cobertura < 100) alert = `O plano está um pouco apertado (${cobertura}% do tempo ideal): alguns assuntos ficaram com menos horas.`;
   const duracao = auto ? `${nW} semanas, calculadas pelas suas horas de estudo` : `${nW} semanas`;
   const modoTxt = { aberto:`Edital aberto: ${nW} semanas até a prova em ${fmtDY(p.dataProva)}${reta?`, com ${reta} semana(s) finais só de revisão e simulados`:''}.`,
     previsto:`Edital previsto: ${p.dataAlvo?`${nW} semanas até a data estimada (${fmtDY(p.dataAlvo)})`:duracao}; ${base?`as ${base} primeiras focam nas disciplinas de base`:'começa pelas disciplinas de base'}. Quando o edital sair, informe a data no perfil e o plano é refeito.`,
     sem:`Sem previsão: ${duracao} — ${base?base+' de base, ':''}${contentWeeks-base} de conteúdo completo e ${reta} de revisão e questões. Ao terminar, replaneje para um novo ciclo.` }[mode];
-  const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana; ${Math.round(share*100)}% vai para assuntos novos e o restante para revisões (1, 7 e 30 dias depois de cada assunto concluído). O conteúdo foi espalhado por todas as semanas, na proporção das horas de cada uma, e todas as disciplinas avançam juntas no mesmo ritmo. Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível, a importância da disciplina e sua experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}.`;
+  const m = p.rotinaMin || {};
+  const ordemTxt = p.ordem === 'manual'
+    ? `As disciplinas seguem a ordem que você escolheu (${['inicio','meio','fim'].map(k => { const n = EDITAL.filter(d => (p.posicao||{})[d.id] === k).length; return n ? `${n} ${({inicio:'primeiro',meio:'no meio',fim:'no final'})[k]}` : ''; }).filter(Boolean).join(', ')}), sem deixar de misturar disciplinas a cada semana.`
+    : 'O AtualidadeAI montou a sequência: o conteúdo foi espalhado por todas as semanas, na proporção das horas de cada uma, e todas as disciplinas avançam juntas no mesmo ritmo.';
+  const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana. Em cada dia de estudo ficam reservados ${+m.rev||0} min para revisões (1, 7 e 30 dias depois de cada assunto concluído), ${+m.qrev||0} min para questões de revisão e ${+m.qdia||0} min para questões das disciplinas do dia; o restante, ${hLabel(novoSemana(p))} por semana, é para assuntos novos. ${ordemTxt} Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível, a importância da disciplina e sua experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}.`;
   return { createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
 }
 function distributeDays(p, end, wk){
-  // Cada item vai para o dia com mais tempo livre (proporcional), para espalhar a semana
-  const r = RITMO[p.ritmo] || .8;
-  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; days.push({k, cap: ok ? (+p.horas[parseKey(k).getDay()]||0) : 0, used:0}); }
-  const active = days.filter(d => d.cap > 0); if(!active.length){ wk.items.forEach(it => it.day = wk.start); return; }
-  wk.items.forEach(it => {
+  // Blocos fixos ficam no seu dia; assuntos novos ocupam o tempo de "novos" de cada dia;
+  // revisões e simulados das semanas finais usam o dia inteiro.
+  const final = wk.phase === 'reta' || wk.phase === 'ciclo';
+  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; const hd = ok ? (+p.horas[parseKey(k).getDay()]||0) : 0; days.push({k, cap: final ? hd : splitDia(p, hd).novo, used:0}); }
+  const active = days.filter(d => d.cap > 0); if(!active.length){ wk.items.forEach(it => { if(!it.fixo) it.day = wk.start; }); return; }
+  wk.items.filter(it => !it.fixo).forEach(it => {
     let best = active[0], bestFree = -Infinity;
-    active.forEach(d => { const free = d.cap*(it.kind==='novo'?r:1) - d.used; if(free > bestFree + 1e-9){ best = d; bestFree = free; } });
+    active.forEach(d => { const free = d.cap - d.used; if(free > bestFree + 1e-9){ best = d; bestFree = free; } });
     it.day = best.k; best.used += it.h;
   });
-  // mantém a ordem cronológica dentro da semana
-  wk.items.sort((x,y) => x.day.localeCompare(y.day));
+  // mantém a ordem cronológica; no dia: assuntos novos, depois questões do dia, depois revisão
+  const ord = { novo:0, revdisc:1, simulado:1, qdia:2, qrev:3 };
+  wk.items.sort((x,y) => x.day.localeCompare(y.day) || (ord[x.kind]||0) - (ord[y.kind]||0));
 }
 function replan(){
   if(!S.profile) return openOB();
@@ -980,7 +1104,9 @@ function taskHTML(it, wk){
   if(it.kind==='novo'){ const t = topicById(it.tid); name = t.nome; meta = `${hLabel(it.h)} · ${hLabel(it.ht)} teoria + ${hLabel(it.hq)} questões`; if(it.adiado) tags += '<span class="tag">adiado</span>'; if(it.extra) tags += '<span class="tag rev">apertado</span>'; }
   if(it.kind==='simulado'){ name = 'Simulado no estilo '+EDITAL_META.banca+' + correção comentada'; meta = hLabel(it.h); tags = '<span class="tag sim">simulado</span>'; }
   if(it.kind==='revdisc'){ name = 'Revisão geral de '+d.nome+' + questões dos erros'; meta = hLabel(it.h); tags = '<span class="tag rev">revisão</span>'; }
-  return `<div class="task${done?' done':''}" style="--dc:${cor}" onclick="toggleItem('${it.id}',${wk.n})"><input type="checkbox" ${done?'checked':''} tabindex="-1"><div style="min-width:0"><div class="t-d">${d?esc(d.nome):'Simulado'}</div><div class="t-name" title="${esc(name)}">${tags}${esc(name)}</div><div class="t-meta">${meta}</div></div></div>`;
+  if(it.kind==='qdia'){ const ds = [...new Set(wk.items.filter(i => i.day === it.day && (i.kind==='novo'||i.kind==='revdisc')).map(i => discById(i.disc).nome))]; name = 'Questões do dia' + (ds.length ? ': '+ds.join(', ') : ''); meta = hLabel(it.h); tags = '<span class="tag sim">questões</span>'; }
+  if(it.kind==='qrev'){ name = 'Questões de revisão dos assuntos já estudados'; meta = hLabel(it.h); tags = '<span class="tag rev">questões</span>'; }
+  return `<div class="task${done?' done':''}" style="--dc:${cor}" onclick="toggleItem('${it.id}',${wk.n})"><input type="checkbox" ${done?'checked':''} tabindex="-1"><div style="min-width:0"><div class="t-d">${d?esc(d.nome):({simulado:'Simulado',qdia:'Questões',qrev:'Revisão'})[it.kind]||''}</div><div class="t-name" title="${esc(name)}">${tags}${esc(name)}</div><div class="t-meta">${meta}</div></div></div>`;
 }
 function revTaskHTML(r){
   const t = topicById(r.tid); const cor = corOf(t.disc);
@@ -1082,7 +1208,7 @@ function fillTopicSelect(){ const d = $('r-disc').value; $('r-topic').innerHTML 
 function renderEstudar(){
   if(!$('r-disc').options.length){ $('r-disc').innerHTML = EDITAL.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join(''); $('r-disc').onchange = fillTopicSelect; fillTopicSelect(); $('r-date').value = today(); }
   const wk = currentWeek(0); const prox = wk.items.find(i => i.day >= today() && !itemDone(i)) || wk.items.find(i => !itemDone(i));
-  $('cr-sug').innerHTML = prox ? (prox.kind==='novo' ? `<span style="flex:1">👉 Sugestão para agora: <b>${esc(discById(prox.disc).nome)}</b> — ${esc(topicById(prox.tid).nome)}</span><button class="btn btn-g btn-s" onclick="useSug('${prox.disc}','${prox.tid}')">Usar e iniciar</button>` : `<span>👉 Sugestão para agora: ${prox.kind==='simulado'?'simulado':'revisão de '+esc(discById(prox.disc).nome)}</span>`) : '<span>🎉 Tudo da semana feito. Que tal uma revisão ou questões?</span>';
+  $('cr-sug').innerHTML = prox ? (prox.kind==='novo' ? `<span style="flex:1">👉 Sugestão para agora: <b>${esc(discById(prox.disc).nome)}</b> — ${esc(topicById(prox.tid).nome)}</span><button class="btn btn-g btn-s" onclick="useSug('${prox.disc}','${prox.tid}')">Usar e iniciar</button>` : `<span>👉 Sugestão para agora: ${prox.kind==='simulado'?'simulado':prox.kind==='qdia'?'questões das disciplinas do dia':prox.kind==='qrev'?'questões de revisão':'revisão de '+esc(discById(prox.disc).nome)}</span>`) : '<span>🎉 Tudo da semana feito. Que tal uma revisão ou questões?</span>';
 }
 function useSug(d, tid){ $('r-disc').value = d; fillTopicSelect(); $('r-topic').value = tid; if(!cr.run && !cr.acc) crStart(); }
 function addReg(){
@@ -1136,7 +1262,8 @@ function renderPerfil(){
       <div><span class="muted">Aluno</span><br><b>${esc(p.nome||'—')}</b></div>
       <div><span class="muted">Situação</span><br><b>${sit}</b>${p.situacao==='aberto'?' · prova '+fmtDY(p.dataProva):p.dataAlvo?' · previsão '+fmtDY(p.dataAlvo):semDataDeProva(p)?(+p.semanas>0?' · '+p.semanas+' semanas escolhidas':' · semanas calculadas pelas horas'):''}</div>
       <div><span class="muted">Plano</span><br><b>${S.plan.weeks.length} semanas</b> · ${fmtDY(S.plan.start)} a ${fmtDY(S.plan.end)}</div>
-      <div><span class="muted">Rotina</span><br><b>${hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0))}/semana</b> · ritmo ${p.ritmo}</div>
+      <div><span class="muted">Rotina</span><br><b>${hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0))}/semana</b> · por dia: ${+(p.rotinaMin||{}).rev||0} min revisões, ${+(p.rotinaMin||{}).qrev||0} min questões de revisão, ${+(p.rotinaMin||{}).qdia||0} min questões do dia</div>
+      <div><span class="muted">Ordem</span><br><b>${p.ordem==='manual'?'Escolhida por você':'Montada pelo AtualidadeAI'}</b></div>
       <div><span class="muted">Estilo</span><br><b>${({teoria:'Teoria primeiro',equilibrado:'Equilibrado',questoes:'Muitas questões'})[p.foco]}</b> · ${({iniciante:'primeiro concurso',intermediario:'já estudou',avancado:'experiente'})[p.experiencia]}</div>
     </div>
     <div class="lbl" style="margin-top:16px">Disciplinas</div>
