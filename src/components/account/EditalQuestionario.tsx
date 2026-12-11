@@ -30,12 +30,13 @@ const hLabel = (h: number) => {
 }
 
 /** Mesma divisão do arquivo: blocos do aluno; assuntos novos com pelo menos 30% do dia. */
-function divideDia(horas: number, m: StudyProfile['rotinaMin']) {
+function divideDia(horas: number, m: StudyProfile['rotinaMin'], modo: StudyProfile['rotinaModo']) {
   if (horas <= 0) return null
   let rev = m.rev / 60,
     qrev = m.qrev / 60,
     qdia = m.qdia / 60
   let blocos = rev + qrev + qdia
+  if (modo === 'extra') return { novo: horas, rev, qrev, qdia, reduzido: false, total: horas + blocos }
   let reduzido = false
   if (horas - blocos < horas * 0.3) {
     const k = blocos > 0 ? (horas * 0.7) / blocos : 0
@@ -45,7 +46,7 @@ function divideDia(horas: number, m: StudyProfile['rotinaMin']) {
     blocos = rev + qrev + qdia
     reduzido = true
   }
-  return { novo: horas - blocos, rev, qrev, qdia, reduzido }
+  return { novo: horas - blocos, rev, qrev, qdia, reduzido, total: horas }
 }
 
 export function perfilPadrao(result: EditalResult, nome: string): StudyProfile {
@@ -66,6 +67,7 @@ export function perfilPadrao(result: EditalResult, nome: string): StudyProfile {
     semanas: '',
     horas: { 0: 0, 1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 3 },
     rotinaMin: { rev: 20, qrev: 15, qdia: 30 },
+    rotinaModo: 'dentro',
     experiencia: 'iniciante',
     foco: 'equilibrado',
     ritmo: 'normal',
@@ -158,9 +160,9 @@ export function EditalQuestionario({
   const totalSemana = Object.values(p.horas).reduce((a, b) => a + (b || 0), 0)
   const exemplo = useMemo(() => {
     const d = DIAS.find((x) => p.horas[x.d] > 0)
-    return d ? { nome: d.nome, horas: p.horas[d.d], sp: divideDia(p.horas[d.d], p.rotinaMin)! } : null
-  }, [p.horas, p.rotinaMin])
-  const curtos = DIAS.filter((x) => divideDia(p.horas[x.d], p.rotinaMin)?.reduzido).map((x) => x.nome)
+    return d ? { nome: d.nome, horas: p.horas[d.d], sp: divideDia(p.horas[d.d], p.rotinaMin, p.rotinaModo)! } : null
+  }, [p.horas, p.rotinaMin, p.rotinaModo])
+  const curtos = DIAS.filter((x) => divideDia(p.horas[x.d], p.rotinaMin, p.rotinaModo)?.reduzido).map((x) => x.nome)
 
   function avancar() {
     const e = validar(p, passo)
@@ -254,8 +256,13 @@ export function EditalQuestionario({
                   Total por semana: <b className="text-white">{hLabel(totalSemana)}</b>. Dia com 0 fica de folga; nos outros dias sempre haverá disciplina para estudar.
                 </p>
               </div>
+              <div className="space-y-2">
+                <Rotulo>O tempo de revisão e questões é:</Rotulo>
+                <Opcao ativo={p.rotinaModo === 'dentro'} titulo="⏱️ Dentro das horas de estudo acima" texto="Revisões e questões saem das horas que você informou para cada dia." onClick={() => set({ rotinaModo: 'dentro' })} />
+                <Opcao ativo={p.rotinaModo === 'extra'} titulo="➕ Um tempo a mais" texto="Além das horas acima: um tempo só para revisão e questões (da revisão e das matérias do dia)." onClick={() => set({ rotinaModo: 'extra' })} />
+              </div>
               <div>
-                <Rotulo>Em cada dia de estudo, quantos minutos para:</Rotulo>
+                <Rotulo>{p.rotinaModo === 'extra' ? 'Tempo a mais por dia de estudo (minutos):' : 'Em cada dia de estudo, quantos minutos para:'}</Rotulo>
                 <div className="grid gap-3 sm:grid-cols-3">
                   {(
                     [
@@ -276,7 +283,15 @@ export function EditalQuestionario({
               </div>
               {exemplo && (
                 <p className="rounded-xl border border-brand-400/25 bg-brand-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-brand-100">
-                  Exemplo de {exemplo.nome} ({hLabel(exemplo.horas)}): <b>{hLabel(exemplo.sp.novo)} de assuntos novos</b>, {hLabel(exemplo.sp.rev)} de revisões, {hLabel(exemplo.sp.qrev)} de questões de revisão e {hLabel(exemplo.sp.qdia)} de questões do dia.
+                  {p.rotinaModo === 'extra' ? (
+                    <>
+                      Exemplo de {exemplo.nome}: <b>{hLabel(exemplo.sp.novo)} de assuntos novos</b> + {hLabel(exemplo.sp.total - exemplo.sp.novo)} a mais de revisões e questões ({hLabel(exemplo.sp.rev)} de revisões, {hLabel(exemplo.sp.qrev)} de questões de revisão e {hLabel(exemplo.sp.qdia)} de questões do dia) = <b>{hLabel(exemplo.sp.total)} no dia</b>.
+                    </>
+                  ) : (
+                    <>
+                      Exemplo de {exemplo.nome} ({hLabel(exemplo.horas)}): <b>{hLabel(exemplo.sp.novo)} de assuntos novos</b>, {hLabel(exemplo.sp.rev)} de revisões, {hLabel(exemplo.sp.qrev)} de questões de revisão e {hLabel(exemplo.sp.qdia)} de questões do dia.
+                    </>
+                  )}
                   {curtos.length > 0 && <> Nos dias curtos ({curtos.join(', ')}), revisões e questões diminuem juntas para sobrar pelo menos 30% do dia para assuntos novos.</>}
                 </p>
               )}
