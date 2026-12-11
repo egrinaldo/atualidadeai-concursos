@@ -15,8 +15,8 @@ export type EditalPlan = {
   updated_at: string
   summary: { concurso: string | null; banca: string | null; disciplinas: number; assuntos: number } | null
 }
-export type { EditalResult } from '@/lib/editalFile'
-import type { EditalResult } from '@/lib/editalFile'
+export type { EditalResult, StudyProfile } from '@/lib/editalFile'
+import type { EditalResult, StudyProfile } from '@/lib/editalFile'
 
 export const MAX_PDF_MB = 20
 
@@ -38,8 +38,8 @@ export async function sendEdital(cargo: string, file: File): Promise<{ ok: true;
   return { ok: true, id: c.data.id }
 }
 
-/** Nome do cadastro (aparece no arquivo de estudos; o aluno pode trocar no questionário). */
-async function studentName(): Promise<string> {
+/** Nome do cadastro (vem preenchido no questionário; o aluno pode trocar). */
+export async function studentName(): Promise<string> {
   try {
     const db = getSupabase()
     const { data: u } = await db.auth.getUser()
@@ -51,19 +51,28 @@ async function studentName(): Promise<string> {
   }
 }
 
-/** Baixa o arquivo pronto (gerado no navegador; o modelo é carregado só neste momento). */
-export async function downloadStudyFile(id: string): Promise<string | null> {
-  const r = await editalApi.get(id)
-  if (!r.ok) return r.message
-  const { default: template } = await import('@/content/edital-template.html?raw')
-  const html = buildStudyHtml(template, r.data, r.data.result, await studentName())
-  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = studyFileName(r.data.result)
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 2000)
-  return null
+/** Dados do edital pronto, para o questionário no site. */
+export async function loadStudyData(id: string) {
+  const [r, nome] = await Promise.all([editalApi.get(id), studentName()])
+  if (!r.ok) return { ok: false as const, message: r.message }
+  return { ok: true as const, plan: { id: r.data.id, created_at: r.data.created_at }, result: r.data.result, nome }
+}
+
+/** Gera o arquivo com as respostas do questionário (abre com o plano pronto) e baixa. */
+export async function downloadStudyFile(plan: { id: string; created_at: string }, result: EditalResult, perfil: StudyProfile): Promise<string | null> {
+  try {
+    const { default: template } = await import('@/content/edital-template.html?raw')
+    const html = buildStudyHtml(template, plan, result, perfil.nome, perfil)
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = studyFileName(result)
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    return null
+  } catch {
+    return 'Não foi possível gerar o arquivo. Atualize a página e tente de novo.'
+  }
 }

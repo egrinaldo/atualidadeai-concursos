@@ -687,6 +687,13 @@ function defaultProfile(){
     rotinaMin:{ rev:20, qrev:15, qdia:30 }, ordem:'auto', posicao,
     niveis, pesos };
 }
+function perfilDoSiteValido(p){
+  try{
+    const ini = p.inicio && p.inicio > today() ? p.inicio : today();
+    if(p.situacao === 'aberto' && !(p.dataProva && diffDays(ini, p.dataProva) >= 7)) return false;
+    return [0,1,2,3,4,5,6].some(d => +p.horas[d] > 0);
+  }catch(e){ return false; }
+}
 function completaPerfil(o){
   if(!o.rotinaMin) o.rotinaMin = { rev:20, qrev:15, qdia:30 };
   if(!o.ordem) o.ordem = 'auto';
@@ -694,7 +701,7 @@ function completaPerfil(o){
   EDITAL.forEach(d => { if(!o.posicao[d.id]) o.posicao[d.id] = 'meio'; });
   return o;
 }
-function openOB(){ OB = JSON.parse(JSON.stringify(S.profile || defaultProfile())); if(!OB.nome && EDITAL_META.aluno) OB.nome = EDITAL_META.aluno; completaPerfil(OB); if(!OB.inicio || OB.inicio < today()) OB.inicio = today(); obI = 0; $('ob').classList.add('on'); renderOB(); }
+function openOB(){ OB = JSON.parse(JSON.stringify(S.profile || EDITAL_META.perfil || defaultProfile())); if(!OB.nome && EDITAL_META.aluno) OB.nome = EDITAL_META.aluno; completaPerfil(OB); if(!OB.inicio || OB.inicio < today()) OB.inicio = today(); obI = 0; $('ob').classList.add('on'); renderOB(); }
 function closeOB(){ $('ob').classList.remove('on'); }
 function obStep(dir){
   if(dir > 0){ const err = obValidate(); $('ob-err').textContent = err || ''; if(err) return; }
@@ -1022,17 +1029,71 @@ function buildPlan(p){
   return { createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
 }
 function distributeDays(p, end, wk){
-  // Blocos fixos ficam no seu dia; assuntos novos ocupam o tempo de "novos" de cada dia;
-  // revisões e simulados das semanas finais usam o dia inteiro.
+  // Regra: todo dia com tempo de estudo recebe disciplina. Os assuntos são "despejados" em ordem pelos
+  // dias da semana, na proporção do tempo de cada dia; um assunto que não cabe no dia continua no
+  // dia seguinte (parte 1, parte 2…). Blocos fixos (questões do dia/revisão) ficam no seu dia.
   const final = wk.phase === 'reta' || wk.phase === 'ciclo';
-  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; const hd = ok ? (+p.horas[parseKey(k).getDay()]||0) : 0; days.push({k, cap: final ? hd : splitDia(p, hd).novo, used:0}); }
-  const active = days.filter(d => d.cap > 0); if(!active.length){ wk.items.forEach(it => { if(!it.fixo) it.day = wk.start; }); return; }
+  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; const hd = ok ? (+p.horas[parseKey(k).getDay()]||0) : 0; days.push({k, cap: final ? hd : splitDia(p, hd).novo, used:0, n:0}); }
+  const active = days.filter(d => d.cap > 0);
+  // junta partes de um mesmo assunto/revisão (replanejar ou adiar não multiplica partes)
+  const fixos = wk.items.filter(it => it.fixo), juntos = [], idx = {};
   wk.items.filter(it => !it.fixo).forEach(it => {
-    let best = active[0], bestFree = -Infinity;
-    active.forEach(d => { const free = d.cap - d.used; if(free > bestFree + 1e-9){ best = d; bestFree = free; } });
-    it.day = best.k; best.used += it.h;
+    const key = it.kind + ':' + (it.tid || it.disc || it.id);
+    if(it.kind !== 'simulado' && idx[key] !== undefined){ const j = juntos[idx[key]]; j.h += it.h; j.ht = (j.ht||0) + (it.ht||0); j.hq = (j.hq||0) + (it.hq||0); return; }
+    const c = Object.assign({}, it); delete c.parte; delete c.partes; delete c.cont; c.id = c.id.split('#')[0];
+    idx[key] = juntos.length; juntos.push(c);
   });
-  // mantém a ordem cronológica; no dia: assuntos novos, depois questões do dia, depois revisão
+  if(!active.length){ juntos.forEach(it => it.day = wk.start); wk.items = juntos.concat(fixos); return; }
+  // simulados não se dividem: vão para os dias mais longos
+  const out = [];
+  juntos.filter(it => it.kind === 'simulado').forEach(it => {
+    const d = active.slice().sort((a,b) => (b.cap-b.used) - (a.cap-a.used))[0]; it.day = d.k; d.used += it.h; d.n++; out.push(it);
+  });
+  const fluxo = juntos.filter(it => it.kind !== 'simulado');
+  const total = fluxo.reduce((s,it)=>s+it.h,0), livre = active.reduce((s,d)=>s+Math.max(0, d.cap-d.used),0);
+  const esc5 = h => Math.round(h*12)/12;   // 5 min
+  if(total > 0){
+    const k = livre > 0 ? total/livre : 1;
+    const alvo = active.map(d => Math.max(0, d.cap-d.used) * k);
+    let di = 0, enchido = active.map(() => 0);
+    fluxo.forEach(it => {
+      let resto = it.h, pecas = [];
+      while(resto > 1e-6){
+        const ultimo = di >= active.length-1;
+        let cabe = alvo[di] - enchido[di];
+        if(!ultimo && cabe < 1/6 && enchido[di] > 0){ di++; continue; }   // dia cheio: próximo dia
+        let take = ultimo ? resto : Math.min(resto, Math.max(cabe, 1/6));
+        if(resto - take < 1/4) take = resto;                              // não deixa sobra menor que 15 min
+        take = Math.max(1/12, esc5(take));
+        if(take > resto) take = resto;
+        pecas.push({ d: active[di], h: take }); enchido[di] += take; resto -= take;
+        if(!ultimo && enchido[di] >= alvo[di] - 1e-6) di++;
+      }
+      pecas.forEach(pc => { pc.d.used += pc.h; pc.d.n++; out.push(Object.assign({}, it, { day: pc.d.k, h: pc.h })); });
+    });
+  }
+  // Algum dia com tempo ficou vazio (sobrou pouco conteúdo): divide o maior bloco e leva metade para ele
+  let guarda = 0;
+  active.forEach(d => {
+    while(!out.some(o => o.day === d.k) && guarda++ < 20){
+      const don = out.filter(o => o.kind !== 'simulado' && o.h >= 1/6).sort((a,b) => b.h - a.h)[0];
+      if(!don) return;
+      const meia = esc5(don.h/2); don.h -= meia;
+      out.push(Object.assign({}, don, { day: d.k, h: meia }));
+    }
+  });
+  // Numera as partes (parte 1 de 2…) e divide teoria/questões na proporção de cada parte
+  const grupos = {};
+  out.forEach(o => { const key = o.kind + ':' + o.id; (grupos[key] = grupos[key] || []).push(o); });
+  Object.values(grupos).forEach(g => {
+    const tot = g.reduce((s,o)=>s+o.h,0), ht = g[0].ht, hq = g[0].hq;
+    g.sort((a,b) => a.day.localeCompare(b.day));
+    g.forEach((o, i) => {
+      if(ht != null && tot > 0){ o.ht = esc5(ht*o.h/tot); o.hq = esc5(hq*o.h/tot); }
+      if(g.length > 1){ o.id = o.id + '#' + (i+1); o.parte = i+1; o.partes = g.length; if(i > 0) o.cont = true; }
+    });
+  });
+  wk.items = out.concat(fixos);
   const ord = { novo:0, revdisc:1, simulado:1, qdia:2, qrev:3 };
   wk.items.sort((x,y) => x.day.localeCompare(y.day) || (ord[x.kind]||0) - (ord[y.kind]||0));
 }
@@ -1101,9 +1162,9 @@ function renderSide(){
 function taskHTML(it, wk){
   const done = itemDone(it); const d = it.disc ? discById(it.disc) : null; const cor = d ? corOf(d.id) : 'var(--signal-400)';
   let name='', meta='', tags='';
-  if(it.kind==='novo'){ const t = topicById(it.tid); name = t.nome; meta = `${hLabel(it.h)} · ${hLabel(it.ht)} teoria + ${hLabel(it.hq)} questões`; if(it.adiado) tags += '<span class="tag">adiado</span>'; if(it.extra) tags += '<span class="tag rev">apertado</span>'; }
+  if(it.kind==='novo'){ const t = topicById(it.tid); name = t.nome + (it.partes ? ` (parte ${it.parte} de ${it.partes})` : ''); meta = `${hLabel(it.h)} · ${hLabel(it.ht)} teoria + ${hLabel(it.hq)} questões`; if(it.adiado) tags += '<span class="tag">adiado</span>'; if(it.extra) tags += '<span class="tag rev">apertado</span>'; }
   if(it.kind==='simulado'){ name = 'Simulado no estilo '+EDITAL_META.banca+' + correção comentada'; meta = hLabel(it.h); tags = '<span class="tag sim">simulado</span>'; }
-  if(it.kind==='revdisc'){ name = 'Revisão geral de '+d.nome+' + questões dos erros'; meta = hLabel(it.h); tags = '<span class="tag rev">revisão</span>'; }
+  if(it.kind==='revdisc'){ name = 'Revisão geral de '+d.nome+' + questões dos erros' + (it.partes ? ` (parte ${it.parte} de ${it.partes})` : ''); meta = hLabel(it.h); tags = '<span class="tag rev">revisão</span>'; }
   if(it.kind==='qdia'){ const ds = [...new Set(wk.items.filter(i => i.day === it.day && (i.kind==='novo'||i.kind==='revdisc')).map(i => discById(i.disc).nome))]; name = 'Questões do dia' + (ds.length ? ': '+ds.join(', ') : ''); meta = hLabel(it.h); tags = '<span class="tag sim">questões</span>'; }
   if(it.kind==='qrev'){ name = 'Questões de revisão dos assuntos já estudados'; meta = hLabel(it.h); tags = '<span class="tag rev">questões</span>'; }
   return `<div class="task${done?' done':''}" style="--dc:${cor}" onclick="toggleItem('${it.id}',${wk.n})"><input type="checkbox" ${done?'checked':''} tabindex="-1"><div style="min-width:0"><div class="t-d">${d?esc(d.nome):({simulado:'Simulado',qdia:'Questões',qrev:'Revisão'})[it.kind]||''}</div><div class="t-name" title="${esc(name)}">${tags}${esc(name)}</div><div class="t-meta">${meta}</div></div></div>`;
@@ -1132,8 +1193,8 @@ function renderPainel(){
   $('hero-sub').textContent = `${s.done} de ${s.total} assuntos concluídos`;
   const ola = $('hero-ola'), nm = (p.nome||'').trim();
   ola.style.display = nm ? '' : 'none'; ola.textContent = nm ? `Olá, ${nm.split(/\s+/)[0]}! Este é o seu plano para ${EDITAL_META.concurso}.` : '';
-  const esperado = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo').length,0);
-  const feitosPlano = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo'&&itemDone(i)).length,0);
+  const esperado = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo'&&!i.cont).length,0);
+  const feitosPlano = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo'&&!i.cont&&itemDone(i)).length,0);
   $('hero-plan').innerHTML = wi === 0 ? `Semana ${wi+1} de ${S.plan.weeks.length}. Bons estudos${p.nome?', '+esc(p.nome.split(' ')[0]):''}!` :
     feitosPlano >= esperado ? `✅ Você está em dia com o plano (semana ${wi+1} de ${S.plan.weeks.length}).` : `⏳ ${esperado-feitosPlano} assunto(s) das semanas anteriores ainda pendentes — use “Adiar pendentes” ou “Replanejar”.`;
   $('h-ac').textContent = s.ac; $('h-er').textContent = s.er; $('h-q').textContent = s.q; $('h-ap').textContent = s.ap===null?'—':s.ap+'%';
@@ -1162,7 +1223,7 @@ function renderSemanas(){
   $('w-sub').textContent = `${fmtDY(wk.start)} a ${fmtDY(wk.end)} · ${hLabel(wk.items.reduce((a,i)=>a+i.h,0))} planejadas de ${hLabel(wk.cap)} disponíveis · ${pr}% concluído`;
   $('w-bar').style.width = pr+'%';
   $('w-days').innerHTML = daysHTML(wk);
-  const novos = wk.items.filter(i=>i.kind==='novo');
+  const novos = wk.items.filter(i=>i.kind==='novo'&&!i.cont);
   $('w-foot').textContent = novos.length ? `${novos.filter(itemDone).length} de ${novos.length} assuntos novos · ${weekRevs(wk).length} revisões agendadas` : 'Semana de revisão e simulados';
   const ci = currentWeekIndex();
   $('w-list').innerHTML = S.plan.weeks.map((w,i) => { const p2 = weekProgress(w); return `<div class="wk-row${w===wk?' cur':''}" onclick="weekView=${i-ci};renderSemanas()"><div class="wk-num">S${w.n}</div><div class="wk-dates">${fmtD(w.start)} – ${fmtD(w.end)}${i===ci?' · hoje':''}</div><span class="phase ${PHASE[w.phase][1]}" style="font-size:9px">${PHASE[w.phase][0]}</span><div class="wk-bar bar" style="height:5px"><i style="width:${p2}%"></i></div><div class="wk-pct" style="color:${p2===100?'var(--ok)':'var(--mid)'}">${p2}%</div></div>`; }).join('');
@@ -1290,7 +1351,13 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ crPer
 load();
 renderSide();
 crRestore();
-if(!S.profile || !S.plan) openOB(); else renderAll();
+if((!S.profile || !S.plan) && EDITAL_META.perfil && perfilDoSiteValido(EDITAL_META.perfil)){
+  // O aluno respondeu o questionário no site: o plano já abre pronto (dá para refazer em Meu perfil)
+  S.profile = completaPerfil(JSON.parse(JSON.stringify(EDITAL_META.perfil)));
+  if(!S.profile.inicio || S.profile.inicio < today()) S.profile.inicio = today();
+  S.plan = buildPlan(S.profile); saveNow(false); renderAll(); goTab('painel');
+  toast('✨ Seu plano está pronto!');
+} else if(!S.profile || !S.plan) openOB(); else renderAll();
 </script>
 </body>
 </html>
