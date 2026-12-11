@@ -45,6 +45,7 @@ export function Cadastro() {
   const captcha = useCaptcha()
   const [doneEmail, setDoneEmail] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const origemEdital = new URLSearchParams(window.location.search).get('origem') === 'edital'
 
   useEffect(() => {
     const plano = new URLSearchParams(window.location.search).get('plano')
@@ -144,6 +145,7 @@ export function Cadastro() {
       title="Crie sua conta"
       subtitle={
         <>
+          {origemEdital && <span className="mb-1 block text-signal-300">Crie sua conta grátis e verticalize seu primeiro edital sem pagar nada.</span>}
           Já tem conta?{' '}
           <a href="/entrar" className="font-semibold text-brand-300 hover:text-white">
             Entrar
