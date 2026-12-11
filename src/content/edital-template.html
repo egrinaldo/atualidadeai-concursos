@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070B1F">
+<title>Edital Verticalizado · AtualidadeAI Concursos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B1230'/%3E%3Cpath d='M20 46 32 16l12 30' fill='none' stroke='%235B8CFF' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M25 36h14' stroke='%235B8CFF' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='47' cy='17' r='5' fill='%2338E1FF'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Tokens AtualidadeAI (mesmos do site) ── */
+:root{
+  --navy-950:#070b1f;--navy-900:#0b1230;--navy-800:#111a42;--navy-700:#1a2557;--navy-600:#26346e;--navy-500:#3a4a8a;
+  --brand-200:#c3d4ff;--brand-300:#8fb3ff;--brand-400:#5b8cff;--brand-500:#3366ff;--brand-600:#2450e6;
+  --signal-300:#8af0ff;--signal-400:#38e1ff;--signal-500:#0fc4ea;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+  --text:#e2e8f0;--mid:#94a3b8;--soft:#64748b;
+  --line:rgba(255,255,255,.08);--card:rgba(17,26,66,.72);
+  --glow:0 0 0 1px rgba(91,140,255,.25),0 12px 40px -8px rgba(51,102,255,.55);
+  --shadow:0 1px 0 0 rgba(255,255,255,.04) inset,0 20px 50px -20px rgba(0,0,0,.6);
+  --side:248px;
+  --display:'Sora',ui-sans-serif,system-ui,sans-serif;--sans:'Manrope',ui-sans-serif,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{max-width:100%;overflow-x:hidden}
+body{font-family:var(--sans);background:var(--navy-950);color:var(--text);min-height:100vh;
+  background-image:radial-gradient(1200px 600px at 85% -10%,rgba(51,102,255,.16),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(56,225,255,.07),transparent 60%);background-attachment:fixed}
+button,input,select,textarea{font-family:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);color:#fff;letter-spacing:-.01em}
+a{color:var(--brand-300)}
+
+/* ── Logo ── */
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:36px;height:36px;flex-shrink:0}
+.logo-txt{font-family:var(--display);font-weight:700;font-size:17px;color:#fff;line-height:1}
+.logo-txt b{color:var(--brand-400);font-weight:700}
+.logo-txt small{display:block;margin-top:4px;font-size:9.5px;font-weight:600;letter-spacing:.28em;color:#94a3b8;text-transform:uppercase}
+
+/* ── Sidebar ── */
+.side{position:fixed;inset:0 auto 0 0;width:var(--side);background:rgba(11,18,48,.92);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:200;backdrop-filter:blur(10px)}
+.side-top{padding:20px 18px 16px;border-bottom:1px solid var(--line)}
+.side-info{margin:14px 14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:8px}
+.si-l{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.si-v{font-weight:700;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;width:max-content}
+.status-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-aberto{background:rgba(52,211,153,.12);color:var(--ok)}
+.st-previsto{background:rgba(251,191,36,.12);color:var(--warn)}
+.st-sem{background:rgba(148,163,184,.12);color:var(--mid)}
+.countdown{margin:10px 14px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,var(--brand-500),var(--brand-700,#1b3db8));box-shadow:var(--glow);display:flex;justify-content:space-between;align-items:center}
+.cd-l{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.cd-d{font-size:11px;color:rgba(255,255,255,.75);margin-top:2px}
+.cd-n{font-family:var(--display);font-weight:800;font-size:26px;color:#fff;line-height:1;text-align:right}
+.cd-n small{display:block;font-family:var(--sans);font-size:9.5px;font-weight:600;color:rgba(255,255,255,.7);margin-top:2px}
+.nav{padding:14px 10px;flex:1;overflow-y:auto}
+.nav-l{font-size:9px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);padding:0 10px;margin:8px 0 6px}
+.nav-i{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:transparent;color:var(--mid);font-size:13px;font-weight:600;cursor:pointer;text-align:left;transition:.15s}
+.nav-i:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-i.on{background:rgba(51,102,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(91,140,255,.3)}
+.nav-i .ic{width:18px;text-align:center}
+.side-foot{padding:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:11px;border:0;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn-p{background:var(--brand-500);color:#fff;box-shadow:var(--glow)}
+.btn-p:hover{background:var(--brand-600)}
+.btn-g{background:rgba(255,255,255,.04);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-g:hover{background:rgba(255,255,255,.08)}
+.btn-s{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn-ok{background:rgba(52,211,153,.15);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(52,211,153,.35)}
+.btn-bad{background:rgba(248,113,113,.12);color:var(--bad);box-shadow:inset 0 0 0 1px rgba(248,113,113,.3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── Layout ── */
+.main{margin-left:var(--side);min-width:0}
+.top{position:sticky;top:0;z-index:100;height:60px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(7,11,31,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px}
+.top-r{display:flex;gap:8px;align-items:center}
+.menu-btn{display:none;background:none;border:0;font-size:22px;cursor:pointer;color:#fff}
+.page{display:none;padding:24px 28px 60px;flex-direction:column;gap:20px;max-width:1280px}
+.page.on{display:flex}
+.lbl{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hint{display:block;font-size:12.5px;line-height:1.5;color:var(--brand-200);background:rgba(51,102,255,.1);border:1px solid rgba(91,140,255,.25);border-radius:12px;padding:10px 14px}
+.hint.warn{color:#fde68a;background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.25)}
+.muted{color:var(--mid)}
+.small{font-size:12px}
+
+/* ── KPIs ── */
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi-v{font-family:var(--display);font-weight:800;font-size:clamp(20px,2.2vw,28px);color:#fff;line-height:1.1}
+.kpi-l{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin-top:6px}
+.kpi-s{font-size:11px;color:var(--mid);margin-top:2px}
+
+/* ── Progress hero ── */
+.hero{display:flex;gap:28px;align-items:center;background:linear-gradient(135deg,rgba(51,102,255,.22),rgba(17,26,66,.85) 55%);border:1px solid rgba(91,140,255,.25)}
+.hero-main{flex:1;min-width:0}
+.hero-pct{font-family:var(--display);font-weight:800;font-size:44px;color:var(--signal-400);line-height:1}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand-500),var(--signal-400));transition:width .5s}
+.hero-stats{display:flex;gap:22px}
+.hs{text-align:center}
+.hs-v{font-family:var(--display);font-weight:800;font-size:24px;line-height:1}
+.hs-l{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:4px}
+
+/* ── Semana ── */
+.wk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wk-title{font-family:var(--display);font-size:20px;font-weight:700;color:#fff}
+.wk-sub{font-size:12px;color:var(--mid);margin-top:3px}
+.wk-nav{display:flex;gap:6px;align-items:center}
+.phase{display:inline-flex;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px}
+.ph-base{background:rgba(56,225,255,.12);color:var(--signal-400)}
+.ph-conteudo{background:rgba(91,140,255,.15);color:var(--brand-300)}
+.ph-reta{background:rgba(251,191,36,.14);color:var(--warn)}
+.ph-ciclo{background:rgba(52,211,153,.12);color:var(--ok)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;min-width:0}
+.day.today{border-color:rgba(91,140,255,.6);box-shadow:var(--glow)}
+.day.off{opacity:.45}
+.day-h{display:flex;justify-content:space-between;align-items:baseline}
+.day-n{font-family:var(--display);font-weight:700;font-size:12.5px;color:#fff}
+.day-c{font-size:10.5px;color:var(--soft)}
+.task{border-radius:10px;padding:8px 9px;background:rgba(17,26,66,.9);border:1px solid var(--line);border-left:3px solid var(--dc,var(--brand-400));display:flex;gap:7px;align-items:flex-start;font-size:11.5px;line-height:1.35;cursor:pointer;transition:.15s}
+.task:hover{border-color:rgba(91,140,255,.4)}
+.task.done{opacity:.55}
+.task.done .t-name{text-decoration:line-through}
+.task input{margin-top:2px;accent-color:var(--ok);flex-shrink:0}
+.t-d{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dc,var(--brand-300))}
+.t-name{color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.t-meta{font-size:10px;color:var(--soft);margin-top:2px}
+.tag{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.06);color:var(--mid);margin-right:3px}
+.tag.rev{background:rgba(251,191,36,.14);color:var(--warn)}
+.tag.q{background:rgba(52,211,153,.12);color:var(--ok)}
+.tag.sim{background:rgba(56,225,255,.12);color:var(--signal-400)}
+.wk-list{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto;padding-right:4px}
+.wk-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);cursor:pointer}
+.wk-row:hover{background:rgba(255,255,255,.05)}
+.wk-row.cur{border-color:rgba(91,140,255,.55);background:rgba(51,102,255,.12)}
+.wk-num{font-family:var(--display);font-weight:800;font-size:13px;color:#fff;width:38px}
+.wk-dates{font-size:11.5px;color:var(--mid);width:110px}
+.wk-bar{flex:1}
+.wk-pct{font-size:11.5px;font-weight:700;width:40px;text-align:right}
+
+/* ── Edital ── */
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{padding:6px 12px;border-radius:99px;border:0;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);font-size:12px;font-weight:600;color:var(--mid);cursor:pointer}
+.chip.on{background:rgba(51,102,255,.2);color:#fff;box-shadow:inset 0 0 0 1px rgba(91,140,255,.45)}
+.disc{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.disc-h{display:flex;align-items:center;gap:14px;padding:14px 18px;cursor:pointer;border-left:4px solid var(--dc)}
+.disc-h:hover{background:rgba(255,255,255,.03)}
+.disc-name{font-family:var(--display);font-weight:700;font-size:15px;color:#fff}
+.disc-sub{font-size:11.5px;color:var(--mid);margin-top:3px;display:flex;gap:10px;align-items:center}
+.disc-sub .bar{width:110px;height:5px}
+.disc-sub .bar>i{background:var(--dc)}
+.disc-stats{display:flex;gap:14px;align-items:center;margin-left:auto}
+.ds{text-align:center;min-width:36px}
+.ds-v{font-family:var(--display);font-weight:700;font-size:15px}
+.ds-l{font-size:8.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.pill{padding:4px 10px;border-radius:99px;font-family:var(--display);font-weight:700;font-size:12px;min-width:48px;text-align:center}
+.p-g{background:rgba(52,211,153,.14);color:var(--ok)}.p-y{background:rgba(251,191,36,.14);color:var(--warn)}.p-r{background:rgba(248,113,113,.14);color:var(--bad)}.p-n{background:rgba(255,255,255,.05);color:var(--soft)}
+.chev{color:var(--soft);transition:transform .2s}
+.disc.open .chev{transform:rotate(180deg)}
+.disc-b{display:none;padding:0 18px 16px;overflow-x:auto}
+.disc.open .disc-b{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:9px 10px;font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tr.grp td{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mid);background:rgba(255,255,255,.025)}
+tr.done td.tp{color:var(--mid)}
+.cbx{width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
+.qi{width:52px;text-align:center;padding:5px;border-radius:8px;border:1px solid var(--line);background:rgba(7,11,31,.6);font-weight:700;font-size:13px}
+.qi:focus,.inp:focus,select:focus,textarea:focus{outline:2px solid rgba(91,140,255,.55);outline-offset:1px}
+.wk-badge{font-size:10.5px;font-weight:700;color:var(--brand-300);white-space:nowrap}
+
+/* ── Forms ── */
+.inp,select.inp{width:100%;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(7,11,31,.6);font-size:13.5px}
+select.inp option{background:var(--navy-900)}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f>label{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mid)}
+.f-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+
+/* ── Cronômetro ── */
+.crono{font-family:var(--display);font-weight:800;font-size:clamp(38px,5vw,56px);text-align:center;color:#fff;letter-spacing:2px}
+.crono.run{color:var(--signal-400);text-shadow:0 0 30px rgba(56,225,255,.35)}
+.crono.pause{color:var(--warn)}
+.crono-st{text-align:center;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.center{justify-content:center}
+
+/* ── Calendário de constância ── */
+.heat{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px}
+.hc{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05)}
+.hc.l1{background:rgba(51,102,255,.35)}.hc.l2{background:rgba(51,102,255,.6)}.hc.l3{background:var(--brand-400)}.hc.l4{background:var(--signal-400)}
+.hc.fut{opacity:.3}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:18px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}
+.bv{font-size:9.5px;font-weight:700;color:var(--mid);white-space:nowrap}
+.bb{width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.07);min-height:3px}
+.bb.f{background:linear-gradient(180deg,var(--signal-400),var(--brand-500))}
+.bl{font-size:9.5px;font-weight:700;color:var(--soft);text-transform:uppercase}
+
+/* ── Listas ── */
+.tbl-wrap{overflow-x:auto}
+.empty{text-align:center;padding:40px 16px;color:var(--soft);font-size:13px}
+.del{background:none;border:0;cursor:pointer;color:var(--soft);font-size:14px;padding:4px 6px;border-radius:6px}
+.del:hover{color:var(--bad);background:rgba(248,113,113,.1)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* ── Questionário (onboarding) ── */
+.ob{position:fixed;inset:0;z-index:900;background:rgba(7,11,31,.94);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.ob.on{display:flex}
+.ob-box{width:min(760px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--navy-900);border:1px solid rgba(91,140,255,.25);border-radius:22px;box-shadow:var(--glow);padding:26px 28px;display:flex;flex-direction:column;gap:18px}
+.ob-steps{display:flex;gap:6px}
+.ob-steps i{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.08)}
+.ob-steps i.on{background:linear-gradient(90deg,var(--brand-500),var(--signal-400))}
+.ob h2{font-size:22px}
+.ob h2{line-height:1.25}
+.ob p.lead{color:var(--mid);font-size:13.5px;line-height:1.55;margin-top:6px}
+#ob-body{display:flex;flex-direction:column;gap:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.opt{position:relative;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:rgba(255,255,255,.02);transition:.15s}
+.opt:hover{border-color:rgba(91,140,255,.4)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt.on{border-color:var(--brand-400);background:rgba(51,102,255,.14);box-shadow:inset 0 0 0 1px var(--brand-400)}
+.opt b{display:block;font-size:13.5px;color:#fff}
+.opt span{display:block;font-size:11.5px;color:var(--mid);margin-top:3px;line-height:1.4}
+.hours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.hours .f>label{text-align:center}
+.hours input{text-align:center}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) 150px 130px;gap:8px 10px;align-items:center}
+.lv-h{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.lv-n{font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;min-width:0}
+.lv-n span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+.ob-err{color:var(--bad);font-size:12.5px;min-height:16px}
+
+/* ── Modal genérico + toast ── */
+.modal{position:fixed;inset:0;z-index:800;background:rgba(7,11,31,.7);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal-box{width:min(460px,100%);background:var(--navy-900);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
+.toast{position:fixed;bottom:22px;right:22px;z-index:999;background:var(--navy-800);border:1px solid rgba(91,140,255,.35);color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:var(--glow);transform:translateY(90px);opacity:0;transition:.3s}
+.toast.on{transform:none;opacity:1}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(7,11,31,.6);z-index:150}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:99px}
+
+@media(max-width:1180px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+  :root{--side:0px}
+  .side{transform:translateX(-100%);transition:transform .25s;width:272px}
+  .side.open{transform:none}
+  .backdrop.open{display:block}
+  .menu-btn{display:block}
+  .top{padding:0 16px}.page{padding:18px 16px 60px}
+  .hero{flex-direction:column;align-items:stretch}
+  .days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hours{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lv{grid-template-columns:minmax(0,1fr) 120px}
+  .lv .lv-p,.lv .lv-hp{display:none}
+  .disc-stats .ds{display:none}
+}
+@media print{.side,.top,.ob,.toast{display:none!important}.main{margin:0}.page{display:flex!important;page-break-after:always}}
+</style>
+</head>
+<body>
+
+<!-- ═════════════ SIDEBAR ═════════════ -->
+<aside class="side" id="side">
+  <div class="side-top">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#111A42"/><path d="M20 46 32 16l12 30" fill="none" stroke="#5B8CFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 36h14" stroke="#5B8CFF" stroke-width="6" stroke-linecap="round"/><circle cx="47" cy="17" r="5" fill="#38E1FF"/></svg>
+      <div class="logo-txt">Atualidade<b>AI</b><small>Concursos</small></div>
+    </div>
+  </div>
+  <div class="side-info" id="side-info"></div>
+  <div class="countdown" id="countdown"></div>
+  <nav class="nav">
+    <div class="nav-l">Seu plano</div>
+    <button class="nav-i on" data-tab="painel"><span class="ic">🏠</span>Painel</button>
+    <button class="nav-i" data-tab="semanas"><span class="ic">🗓️</span>Plano semanal</button>
+    <button class="nav-i" data-tab="edital"><span class="ic">📋</span>Edital verticalizado</button>
+    <button class="nav-i" data-tab="estudar"><span class="ic">⏱️</span>Estudar agora</button>
+    <button class="nav-i" data-tab="revisoes"><span class="ic">🔁</span>Revisões <span id="rev-count" class="tag rev" style="margin-left:auto;display:none"></span></button>
+    <button class="nav-i" data-tab="historico"><span class="ic">📈</span>Histórico e constância</button>
+    <div class="nav-l" style="margin-top:14px">Configuração</div>
+    <button class="nav-i" data-tab="perfil"><span class="ic">👤</span>Meu perfil</button>
+  </nav>
+  <div class="side-foot">
+    <button class="btn btn-p" onclick="saveNow(true)">💾 Salvar progresso</button>
+    <div class="row" style="gap:6px">
+      <button class="btn btn-g btn-s" style="flex:1" onclick="exportBackup()">⬆️ Backup</button>
+      <button class="btn btn-g btn-s" style="flex:1" onclick="document.getElementById('imp').click()">⬇️ Restaurar</button>
+    </div>
+    <input type="file" id="imp" accept=".json" hidden onchange="importBackup(this)">
+  </div>
+</aside>
+<div class="backdrop" id="backdrop" onclick="toggleSide(false)"></div>
+
+<!-- ═════════════ MAIN ═════════════ -->
+<div class="main">
+  <header class="top">
+    <div class="row" style="gap:12px;flex-wrap:nowrap">
+      <button class="menu-btn" onclick="toggleSide()" aria-label="Abrir menu">☰</button>
+      <h1 id="page-title">Painel</h1>
+    </div>
+    <div class="top-r">
+      <span class="small muted" id="saved-at"></span>
+      <button class="btn btn-g btn-s" onclick="goTab('estudar')">⏱ Estudar agora</button>
+    </div>
+  </header>
+
+  <!-- PAINEL -->
+  <section class="page on" id="page-painel">
+    <div class="card hero">
+      <div class="hero-main">
+        <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:12px">
+          <div>
+            <div class="lbl" style="margin:0">Edital concluído</div>
+            <div class="small muted" id="hero-sub" style="margin-top:4px"></div>
+          </div>
+          <div class="hero-pct" id="hero-pct">0%</div>
+        </div>
+        <div class="bar"><i id="hero-bar" style="width:0"></i></div>
+        <div class="small muted" id="hero-plan" style="margin-top:10px"></div>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><div class="hs-v" style="color:var(--ok)" id="h-ac">0</div><div class="hs-l">Acertos</div></div>
+        <div class="hs"><div class="hs-v" style="color:var(--bad)" id="h-er">0</div><div class="hs-l">Erros</div></div>
+        <div class="hs"><div class="hs-v" id="h-q">0</div><div class="hs-l">Questões</div></div>
+        <div class="hs"><div class="hs-v" style="color:var(--signal-400)" id="h-ap">—</div><div class="hs-l">Aproveit.</div></div>
+      </div>
+    </div>
+
+    <div class="grid4" id="kpis"></div>
+
+    <div id="plan-alert"></div>
+
+    <div class="card">
+      <div class="wk-head" style="margin-bottom:14px">
+        <div>
+          <div class="lbl" style="margin:0">Esta semana</div>
+          <div class="wk-title" id="pw-title" style="margin-top:6px"></div>
+          <div class="wk-sub" id="pw-sub"></div>
+        </div>
+        <button class="btn btn-g btn-s" onclick="goTab('semanas')">Ver plano completo →</button>
+      </div>
+      <div class="days" id="pw-days"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="lbl">🔁 Revisões para hoje</div>
+        <div id="p-revs"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">🎯 Onde você está mais fraco</div>
+        <div id="p-weak"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANO SEMANAL -->
+  <section class="page" id="page-semanas">
+    <div class="card">
+      <div class="wk-head">
+        <div>
+          <div class="row" style="gap:10px"><div class="wk-title" id="w-title"></div><span id="w-phase"></span></div>
+          <div class="wk-sub" id="w-sub"></div>
+        </div>
+        <div class="wk-nav">
+          <button class="btn btn-g btn-s" onclick="weekNav(-1)">‹ Anterior</button>
+          <button class="btn btn-g btn-s" onclick="weekNav(0)">Hoje</button>
+          <button class="btn btn-g btn-s" onclick="weekNav(1)">Próxima ›</button>
+        </div>
+      </div>
+      <div class="bar" style="margin:14px 0 16px"><i id="w-bar" style="width:0"></i></div>
+      <div class="days" id="w-days"></div>
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <div class="small muted" id="w-foot"></div>
+        <div class="row">
+          <button class="btn btn-g btn-s" onclick="pushPending()" title="Leva para a próxima semana o que ficou pendente nesta">↪ Adiar pendentes para a próxima semana</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="lbl">Todas as semanas</div>
+        <div class="wk-list" id="w-list"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">Como o plano foi montado</div>
+        <div id="w-how" class="small" style="line-height:1.65;color:var(--mid)"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDITAL -->
+  <section class="page" id="page-edital">
+    <div class="row" style="justify-content:space-between">
+      <div class="filters" id="ed-filters">
+        <button class="chip on" data-f="todos">Todos</button>
+        <button class="chip" data-f="pendentes">⬜ Pendentes</button>
+        <button class="chip" data-f="concluidos">✅ Concluídos</button>
+        <button class="chip" data-f="questoes">📊 Com questões</button>
+        <button class="chip" data-f="semana">🗓️ Desta semana</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-g btn-s" onclick="allDiscs(true)">Expandir</button>
+        <button class="btn btn-g btn-s" onclick="allDiscs(false)">Recolher</button>
+      </div>
+    </div>
+    <div id="ed-list" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- ESTUDAR -->
+  <section class="page" id="page-estudar">
+    <div class="grid2">
+      <div class="card" style="display:flex;flex-direction:column;gap:14px">
+        <div class="lbl" style="margin:0">⏱ Cronômetro</div>
+        <div class="crono" id="cr">00:00:00</div>
+        <div class="crono-st" id="cr-st">Pronto para iniciar</div>
+        <div class="row center">
+          <button class="btn btn-p" id="cr-start" onclick="crStart()">▶ Iniciar</button>
+          <button class="btn btn-g" id="cr-pause" onclick="crPause()" style="display:none">⏸ Pausar</button>
+          <button class="btn btn-ok" id="cr-stop" onclick="crStop()" style="display:none">⏹ Encerrar sessão</button>
+        </div>
+        <div class="hint" id="cr-sug" style="display:flex;gap:10px;align-items:center"></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:12px">
+        <div class="lbl" style="margin:0">✏️ Registrar estudo</div>
+        <div class="f-row">
+          <div class="f"><label>Data</label><input type="date" class="inp" id="r-date"></div>
+          <div class="f"><label>Tempo (h:min)</label><div class="row" style="flex-wrap:nowrap"><input type="number" class="inp" id="r-h" min="0" max="16" placeholder="h"><input type="number" class="inp" id="r-m" min="0" max="59" placeholder="min"></div></div>
+        </div>
+        <div class="f"><label>Disciplina</label><select class="inp" id="r-disc"></select></div>
+        <div class="f"><label>Assunto</label><select class="inp" id="r-topic"></select></div>
+        <div class="f-row">
+          <div class="f"><label>Tipo</label><select class="inp" id="r-tipo"><option>Teoria</option><option>Questões</option><option>Revisão</option><option>Simulado</option><option>Lei seca</option></select></div>
+          <div class="f"><label style="color:var(--ok)">Acertos</label><input type="number" class="inp" id="r-ac" min="0" placeholder="0"></div>
+          <div class="f"><label style="color:var(--bad)">Erros</label><input type="number" class="inp" id="r-er" min="0" placeholder="0"></div>
+        </div>
+        <label class="row small" style="cursor:pointer"><input type="checkbox" id="r-done" class="cbx"> Concluí este assunto (agenda revisões em 1, 7 e 30 dias)</label>
+        <div class="f"><label>Observação</label><input class="inp" id="r-obs" placeholder="Ex.: rever exceções do art. 5º"></div>
+        <button class="btn btn-p" onclick="addReg()">+ Salvar registro</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVISÕES -->
+  <section class="page" id="page-revisoes">
+    <div class="hint">💡 Ao concluir um assunto, o plano agenda revisões em <b>&nbsp;1, 7 e 30 dias&nbsp;</b>. Elas também aparecem dentro de cada semana do plano.</div>
+    <div class="filters" id="rv-filters">
+      <button class="chip on" data-f="atrasadas">Atrasadas</button>
+      <button class="chip" data-f="hoje">Hoje</button>
+      <button class="chip" data-f="proximas">Próximas</button>
+      <button class="chip" data-f="feitas">Feitas</button>
+    </div>
+    <div class="card tbl-wrap"><table><thead><tr><th></th><th>Disciplina</th><th>Assunto</th><th>Estudado em</th><th>Revisão</th><th>Prazo</th></tr></thead><tbody id="rv-body"></tbody></table></div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section class="page" id="page-historico">
+    <div class="grid4" id="hist-kpis"></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><div class="lbl" style="margin:0">Horas por semana do plano</div></div>
+        <div class="bars" id="h-bars"></div>
+        <div class="small muted" id="h-bars-sub" style="text-align:center;margin-top:6px"></div>
+      </div>
+      <div class="card">
+        <div class="lbl">🔥 Constância — últimas 12 semanas</div>
+        <div class="heat" id="heat" style="--cols:12"></div>
+        <div class="row small muted" style="margin-top:10px;gap:6px">Menos <span class="hc" style="width:12px"></span><span class="hc l1" style="width:12px"></span><span class="hc l2" style="width:12px"></span><span class="hc l3" style="width:12px"></span><span class="hc l4" style="width:12px"></span> Mais</div>
+      </div>
+    </div>
+    <div class="card tbl-wrap">
+      <div class="lbl">Registros</div>
+      <table><thead><tr><th>Data</th><th>Disciplina</th><th>Assunto</th><th>Tipo</th><th>Tempo</th><th>Acertos</th><th>Erros</th><th>%</th><th>Obs.</th><th></th></tr></thead><tbody id="h-body"></tbody></table>
+    </div>
+  </section>
+
+  <!-- PERFIL -->
+  <section class="page" id="page-perfil">
+    <div class="card" id="perfil-resumo"></div>
+    <div class="hint warn">⚠️ Refazer o questionário gera um <b>&nbsp;novo plano de semanas</b>. Seu progresso no edital (assuntos concluídos, acertos e erros), o histórico e as revisões são mantidos.</div>
+    <div class="row"><button class="btn btn-p" onclick="openOB()">📝 Refazer questionário e replanejar</button><button class="btn btn-g" onclick="replan()">🔄 Replanejar a partir de hoje (mesmo perfil)</button></div>
+    <div class="card small muted" style="line-height:1.6">
+      <div class="lbl">Sobre este arquivo</div>
+      Este arquivo funciona <b>sem internet</b> e guarda seu progresso <b>só neste navegador</b>. Faça um <b>Backup</b> de vez em quando (menu lateral) e use <b>Restaurar</b> ao trocar de computador ou ao receber uma versão atualizada do edital.<br>
+      Gerado por AtualidadeAI Concursos · <span id="ed-meta"></span>
+    </div>
+  </section>
+</div>
+
+<!-- ═════════════ QUESTIONÁRIO ═════════════ -->
+<div class="ob" id="ob">
+  <div class="ob-box">
+    <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#111A42"/><path d="M20 46 32 16l12 30" fill="none" stroke="#5B8CFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 36h14" stroke="#5B8CFF" stroke-width="6" stroke-linecap="round"/><circle cx="47" cy="17" r="5" fill="#38E1FF"/></svg><div class="logo-txt">Atualidade<b>AI</b><small>Concursos</small></div></div>
+    <div class="ob-steps" id="ob-steps"></div>
+    <div id="ob-body"></div>
+    <div class="ob-err" id="ob-err"></div>
+    <div class="ob-foot">
+      <button class="btn btn-g" id="ob-back" onclick="obStep(-1)">‹ Voltar</button>
+      <span class="small muted" id="ob-count"></span>
+      <button class="btn btn-p" id="ob-next" onclick="obStep(1)">Continuar ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÃO -->
+<div class="modal" id="modal"><div class="modal-box"><h3 id="m-title" style="font-size:16px"></h3><div id="m-body" class="small muted" style="line-height:1.55"></div><div class="row" style="justify-content:flex-end"><button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" id="m-ok">Confirmar</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════════════════════════
+//  DADOS DO EDITAL — gerados pelo AtualidadeAI a partir do edital
+//  importado pelo aluno. Este exemplo usa o edital GCM Salvador/BA.
+//  basica: true → disciplina de base (priorizada antes do edital sair)
+// ════════════════════════════════════════════════════════════════
+/*EDITAL:INICIO*/
+const EDITAL_META = {
+  id: 'gcm-salvador-ba-2026',
+  concurso: 'GCM Salvador - BA',
+  cargo: 'Guarda Civil Municipal',
+  banca: 'FGV',
+  situacao: 'aberto',            // aberto | previsto | sem_edital (sugestão; o aluno confirma no questionário)
+  dataProva: '2027-01-17',       // conhecida quando o edital está aberto
+  geradoEm: '2026-12-11',
+  versao: 1,
+};
+const EDITAL = [
+  {id:'port',nome:'Língua Portuguesa',basica:true,grupos:[
+    {nome:'Compreensão e interpretação',topicos:['Interpretação de textos argumentativos: métodos de raciocínio e tipologia argumentativa','Processos de construção textual e progressão textual','Coesão, coerência e intertextualidade','Variação linguística e adequação às situações comunicativas','Linguagem denotativa e conotativa']},
+    {nome:'Gramática e estilística',topicos:['Reescritura de frases','Domínio vocabular e construção de sentido','Estrangeirismos no léxico','Classes de palavras e seus usos','Sintaxe e emprego dos sinais de pontuação','Nova ortografia']}]},
+  {id:'rlm',nome:'Raciocínio Lógico-Matemático',basica:true,grupos:[
+    {nome:'Lógica',topicos:['Proposições, conectivos e proposições compostas','Equivalências lógicas','Problemas de raciocínio com relações arbitrárias','Diagramas lógicos, tabelas e gráficos']},
+    {nome:'Números e álgebra',topicos:['Conjuntos e operações','Números naturais, inteiros, racionais e reais','Equações, sistemas e problemas do 1º grau','Porcentagem e proporcionalidade','Sequências, PA e PG','Juros']},
+    {nome:'Geometria e contagem',topicos:['Unidades de medida','Geometria básica: ângulos, polígonos, perímetro e área','Semelhança e triângulo retângulo','Comprimento, área e volume','Princípios de contagem e probabilidade']}]},
+  {id:'info',nome:'Informática',basica:true,grupos:[
+    {nome:'Sistema e arquivos',topicos:['Arquivos digitais e formatos (PDF, imagens, áudio, vídeo)','Windows 11: janelas, programas, arquivos e busca']},
+    {nome:'Escritório',topicos:['Editores de texto (MS Word 2010+): formatação, tabelas, revisão','Planilhas (MS Excel 2010+): fórmulas, filtros, ordenação e proteção']},
+    {nome:'Internet e segurança',topicos:['Internet, navegadores, buscas e transferência de arquivos','Navegação segura, senhas, criptografia e ameaças']}]},
+  {id:'const',nome:'Direito Constitucional',basica:true,grupos:[
+    {nome:'Teoria e direitos fundamentais',topicos:['Constituição: conceito, classificações e princípios fundamentais','Direitos e deveres individuais e coletivos','Direitos sociais, nacionalidade e direitos políticos']},
+    {nome:'Organização do Estado',topicos:['Organização político-administrativa','Administração pública e servidores públicos','Poder Judiciário e CNJ','Funções essenciais à Justiça']}]},
+  {id:'penal',nome:'Direito Penal',grupos:[
+    {nome:'Parte geral',topicos:['Fontes, interpretação e lei penal no tempo e no espaço','Fato típico, dolo, culpa, consumação e tentativa','Ilicitude, culpabilidade e concurso de pessoas','Penas, concurso de crimes, sursis e livramento condicional','Extinção da punibilidade']},
+    {nome:'Parte especial',topicos:['Crimes contra a pessoa e contra o patrimônio','Crimes contra a dignidade sexual, a honra e a fé pública','Crimes contra a Administração Pública e da Justiça']}]},
+  {id:'ppenal',nome:'Direito Processual Penal',grupos:[
+    {nome:'Fundamentos',topicos:['Princípios e sistemas processuais','Aplicação da lei processual penal','Inquérito policial']},
+    {nome:'Ação e procedimentos',topicos:['Ação penal e sujeitos do processo','Juizados Especiais Criminais (Lei 9.099/95)','Prazos e nulidades']}]},
+  {id:'legis',nome:'Legislação Especial',grupos:[
+    {nome:'Leis federais',topicos:['Lei Maria da Penha (11.340/06)','Lei de Drogas (11.343/06)','ECA (8.069/90)','Estatuto do Desarmamento (10.826/03)','Lei de Abuso de Autoridade (13.869/19)','Código de Trânsito Brasileiro (9.503/97)']}]},
+  {id:'mun',nome:'Legislação Municipal e da GCM',grupos:[
+    {nome:'Salvador e Guarda Civil',topicos:['Regime Jurídico Único de Salvador (LC 1/1991)','Plano de Carreira da GCM (Lei 9.640/2022)','Estatuto Geral das Guardas (Lei 13.022/2014)','Regimento da GCM (Decreto 27.731/2016)','Regime Disciplinar da GCM (Lei 9.273/2017)','Lei Orgânica do Município de Salvador']}]},
+  {id:'area',nome:'Conhecimentos da Área',grupos:[
+    {nome:'Atuação',topicos:['Relações humanas e qualidade no atendimento','Análise de riscos, gestão de crises e sigilo','Noções de inteligência','Proteção, escoltas e segurança patrimonial','Incidentes críticos e negociação','Prevenção e combate a incêndio (NR 23)','Primeiros socorros (APH básico)']}]},
+];
+/*EDITAL:FIM*/
+const CORES = ['#5b8cff','#38e1ff','#34d399','#fbbf24','#f472b6','#a78bfa','#fb923c','#2dd4bf','#f87171','#c3d4ff'];
+const KEY = 'atualidadeai-edital::' + EDITAL_META.id;
+const DOW = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const DOW_LONG = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const REV_DAYS = [1, 7, 30];
+
+// ── Estado ──────────────────────────────────────────────────────
+let S = { profile:null, plan:null, topics:{}, regs:[], revs:[], savedAt:null };
+let weekView = 0, edFilter = 'todos', rvFilter = 'atrasadas';
+
+// ── Utilidades ──────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const keyOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const today = () => keyOf(new Date());
+const addDays = (k, n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
+const diffDays = (a, b) => Math.round((parseKey(b) - parseKey(a)) / 86400000);
+const fmtD = k => { const [y,m,d] = k.split('-'); return d+'/'+m; };
+const fmtDY = k => { const [y,m,d] = k.split('-'); return d+'/'+m+'/'+y; };
+const mondayOf = k => { const d = parseKey(k); const w = (d.getDay()+6)%7; d.setDate(d.getDate()-w); return keyOf(d); };
+const hLabel = h => { const t = Math.round((h||0)*60); if(t < 60) return t+'min'; return Math.floor(t/60)+'h'+(t%60 ? pad(t%60) : ''); };
+const pctClass = (p, t) => !t ? 'p-n' : p >= 70 ? 'p-g' : p >= 50 ? 'p-y' : 'p-r';
+const discById = id => EDITAL.find(d => d.id === id);
+const discIdx = id => EDITAL.findIndex(d => d.id === id);
+const corOf = id => CORES[Math.max(0, discIdx(id)) % CORES.length];
+function allTopics(){ const out=[]; EDITAL.forEach(d => d.grupos.forEach((g,gi) => g.topicos.forEach((t,ti) => out.push({tid:d.id+'.'+gi+'.'+ti, disc:d.id, grupo:g.nome, nome:t})))); return out; }
+const TOPICS = allTopics();
+const topicById = tid => TOPICS.find(t => t.tid === tid);
+const TS = tid => S.topics[tid] || (S.topics[tid] = {done:false, ac:0, er:0, doneAt:null});
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2600); }
+
+// ── Persistência ────────────────────────────────────────────────
+function load(){ try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){} }
+let saveT; function save(){ clearTimeout(saveT); saveT=setTimeout(()=>saveNow(false), 600); }
+function saveNow(show){
+  S.savedAt = new Date().toISOString();
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); if(show) toast('✅ Progresso salvo neste navegador'); }
+  catch(e){ toast('⚠️ Não foi possível salvar. Faça um backup.'); }
+  renderSaved();
+}
+function renderSaved(){ $('saved-at').textContent = S.savedAt ? 'Salvo '+new Date(S.savedAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : ''; }
+function exportBackup(){
+  const data = Object.assign({formato:'atualidadeai-edital', edital:EDITAL_META.id, exportadoEm:new Date().toISOString()}, S);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download = 'backup-'+EDITAL_META.id+'-'+today()+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('⬆️ Backup baixado');
+}
+function importBackup(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try{
+      const d = JSON.parse(e.target.result);
+      if(d.formato !== 'atualidadeai-edital') throw new Error('formato');
+      // Assuntos que não existem mais nesta versão do edital são ignorados
+      const topics = {}; Object.keys(d.topics||{}).forEach(k => { if(topicById(k)) topics[k] = d.topics[k]; });
+      S = { profile:d.profile||null, plan:d.plan||null, topics, regs:d.regs||[], revs:(d.revs||[]).filter(r=>topicById(r.tid)), savedAt:null };
+      if(d.edital !== EDITAL_META.id && S.profile){ S.plan = buildPlan(S.profile); toast('Backup de outro edital: perfil mantido e plano refeito'); }
+      else toast('✅ Backup restaurado');
+      saveNow(false); renderAll();
+      if(!S.profile) openOB();
+    }catch(err){ toast('⚠️ Arquivo inválido. Use um backup deste edital.'); }
+    inp.value='';
+  };
+  r.readAsText(f);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  QUESTIONÁRIO
+// ════════════════════════════════════════════════════════════════
+let OB = null, obI = 0;
+const OB_STEPS = ['situacao','rotina','perfil','disciplinas','resumo'];
+function defaultProfile(){
+  const niveis={}, pesos={}; EDITAL.forEach(d=>{ niveis[d.id]=1; pesos[d.id]=2; });
+  return { nome:'', situacao: EDITAL_META.situacao==='aberto' ? 'aberto' : EDITAL_META.situacao==='previsto' ? 'previsto' : 'sem',
+    dataProva: EDITAL_META.dataProva || '', dataAlvo:'', inicio: today(),
+    horas:{0:0,1:2,2:2,3:2,4:2,5:2,6:3}, experiencia:'iniciante', foco:'equilibrado', ritmo:'normal',
+    niveis, pesos };
+}
+function openOB(){ OB = JSON.parse(JSON.stringify(S.profile || defaultProfile())); if(!OB.inicio || OB.inicio < today()) OB.inicio = today(); obI = 0; $('ob').classList.add('on'); renderOB(); }
+function closeOB(){ $('ob').classList.remove('on'); }
+function obStep(dir){
+  if(dir > 0){ const err = obValidate(); $('ob-err').textContent = err || ''; if(err) return; }
+  if(dir > 0 && obI === OB_STEPS.length-1){ finishOB(); return; }
+  obI = Math.min(Math.max(0, obI+dir), OB_STEPS.length-1); $('ob-err').textContent=''; renderOB();
+}
+function obValidate(){
+  const st = OB_STEPS[obI];
+  if(st === 'situacao'){
+    if(OB.situacao === 'aberto'){
+      if(!OB.dataProva) return 'Informe a data da prova.';
+      if(OB.dataProva <= OB.inicio) return 'A data da prova precisa ser depois do início dos estudos.';
+      if(diffDays(OB.inicio, OB.dataProva) < 7) return 'Faltam menos de 7 dias para a prova: este plano precisa de pelo menos uma semana.';
+    }
+    if(OB.situacao === 'previsto' && OB.dataAlvo && OB.dataAlvo <= OB.inicio) return 'A data estimada precisa ser no futuro.';
+  }
+  if(st === 'rotina'){
+    const tot = Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0);
+    if(tot <= 0) return 'Informe quantas horas você consegue estudar em pelo menos um dia.';
+    if(Object.values(OB.horas).some(v => +v > 16)) return 'No máximo 16 horas por dia.';
+  }
+  return '';
+}
+function obOpt(name, value, title, desc){
+  const on = String(OB[name]) === String(value);
+  return `<label class="opt${on?' on':''}"><input type="radio" name="${name}" value="${esc(value)}" ${on?'checked':''} onchange="OB['${name}']=this.value;renderOB()"><b>${title}</b><span>${desc}</span></label>`;
+}
+function renderOB(){
+  $('ob-steps').innerHTML = OB_STEPS.map((_,i)=>`<i class="${i<=obI?'on':''}"></i>`).join('');
+  $('ob-count').textContent = 'Etapa '+(obI+1)+' de '+OB_STEPS.length;
+  $('ob-back').style.visibility = obI === 0 ? 'hidden' : 'visible';
+  $('ob-next').textContent = obI === OB_STEPS.length-1 ? '✨ Gerar meu plano' : 'Continuar ›';
+  const st = OB_STEPS[obI]; let h = '';
+  if(st === 'situacao'){
+    h = `<h2>Vamos montar seu plano para ${esc(EDITAL_META.concurso)}</h2>
+    <p class="lead">${esc(EDITAL_META.cargo)} · ${esc(EDITAL_META.banca)}. Primeiro: qual a situação do edital? Isso muda a forma de distribuir as semanas.</p>
+    <div class="f"><label>Seu nome (opcional)</label><input class="inp" value="${esc(OB.nome)}" oninput="OB.nome=this.value" placeholder="Como quer ser chamado"></div>
+    <div class="opts">
+      ${obOpt('situacao','aberto','📢 Edital aberto','Já tem data de prova. O plano vai até a prova, com reta final de revisão e simulados.')}
+      ${obOpt('situacao','previsto','⏳ Edital previsto','Ainda não saiu, mas há previsão. Começa pela base e acelera quando o edital sair.')}
+      ${obOpt('situacao','sem','🧭 Sem previsão','Estudo de longo prazo em ciclos, usando o último edital como referência.')}
+    </div>
+    <div class="f-row">
+      <div class="f"><label>Começar em</label><input type="date" class="inp" value="${OB.inicio}" min="${today()}" onchange="OB.inicio=this.value"></div>
+      ${OB.situacao==='aberto' ? `<div class="f"><label>Data da prova</label><input type="date" class="inp" value="${OB.dataProva}" onchange="OB.dataProva=this.value"></div>` : ''}
+      ${OB.situacao==='previsto' ? `<div class="f"><label>Previsão da prova (se souber)</label><input type="date" class="inp" value="${OB.dataAlvo}" onchange="OB.dataAlvo=this.value"></div>` : ''}
+    </div>
+    ${OB.situacao==='previsto' ? '<div class="hint">Sem data definida, o plano considera <b>&nbsp;16 semanas</b>. Quando o edital sair, informe a data no seu perfil e o plano é refeito.</div>' : ''}
+    ${OB.situacao==='sem' ? '<div class="hint">O plano usa ciclos de <b>&nbsp;12 semanas</b>: base primeiro, depois todo o conteúdo, depois revisão e questões. Ao terminar um ciclo, um novo começa.</div>' : ''}`;
+  }
+  if(st === 'rotina'){
+    const tot = Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0);
+    h = `<h2>Sua rotina</h2><p class="lead">Quantas horas por dia você consegue estudar de verdade? Seja realista: um plano possível vale mais que um plano ideal.</p>
+    <div class="hours">${[1,2,3,4,5,6,0].map(d=>`<div class="f"><label>${DOW[d]}</label><input type="number" class="inp" min="0" max="16" step="0.5" value="${OB.horas[d]}" oninput="OB.horas[${d}]=+this.value||0;document.getElementById('ob-tot').textContent=hLabel(Object.values(OB.horas).reduce((a,b)=>a+(+b||0),0))"></div>`).join('')}</div>
+    <div class="small muted">Total por semana: <b id="ob-tot" style="color:#fff">${hLabel(tot)}</b> · 20% desse tempo fica reservado para revisões.</div>
+    <div class="lbl" style="margin:6px 0 0">Ritmo</div>
+    <div class="opts">
+      ${obOpt('ritmo','leve','🌱 Leve','Menos assuntos por semana, mais folga para imprevistos.')}
+      ${obOpt('ritmo','normal','⚖️ Normal','Equilíbrio entre avanço e revisão.')}
+      ${obOpt('ritmo','intenso','🚀 Intenso','Avança mais rápido; exige constância.')}
+    </div>`;
+  }
+  if(st === 'perfil'){
+    h = `<h2>Seu perfil de estudo</h2><p class="lead">Isso ajusta o tempo de cada assunto e o equilíbrio entre teoria e questões.</p>
+    <div class="lbl" style="margin:0">Experiência com concursos</div>
+    <div class="opts">
+      ${obOpt('experiencia','iniciante','Primeiro concurso','Mais tempo de teoria em cada assunto.')}
+      ${obOpt('experiencia','intermediario','Já estudei antes','Tempo padrão; foco em lacunas.')}
+      ${obOpt('experiencia','avancado','Já fui bem em provas','Menos teoria, mais questões e revisão.')}
+    </div>
+    <div class="lbl" style="margin:6px 0 0">Como você aprende melhor</div>
+    <div class="opts">
+      ${obOpt('foco','teoria','📖 Teoria primeiro','70% teoria · 30% questões.')}
+      ${obOpt('foco','equilibrado','⚖️ Equilibrado','50% teoria · 50% questões.')}
+      ${obOpt('foco','questoes','📝 Muitas questões','30% teoria · 70% questões (bom para FGV).')}
+    </div>`;
+  }
+  if(st === 'disciplinas'){
+    h = `<h2>Disciplinas</h2><p class="lead">Diga seu nível em cada uma e quanto ela pesa para você. Disciplinas fracas e importantes recebem mais tempo.</p>
+    <div class="lv"><div class="lv-h">Disciplina</div><div class="lv-h">Seu nível</div><div class="lv-h lv-hp">Importância</div>
+    ${EDITAL.map(d=>`<div class="lv-n"><i class="dot" style="background:${corOf(d.id)}"></i><span title="${esc(d.nome)}">${esc(d.nome)}</span></div>
+      <select class="inp" onchange="OB.niveis['${d.id}']=+this.value">${[[1,'Fraco / nunca vi'],[2,'Médio'],[3,'Forte']].map(([v,l])=>`<option value="${v}" ${OB.niveis[d.id]==v?'selected':''}>${l}</option>`).join('')}</select>
+      <select class="inp lv-p" onchange="OB.pesos['${d.id}']=+this.value">${[[1,'Baixa'],[2,'Normal'],[3,'Alta']].map(([v,l])=>`<option value="${v}" ${OB.pesos[d.id]==v?'selected':''}>${l}</option>`).join('')}</select>`).join('')}
+    </div>`;
+  }
+  if(st === 'resumo'){
+    const prev = buildPlan(OB);
+    const st2 = prev.stats;
+    h = `<h2>Tudo pronto${OB.nome?', '+esc(OB.nome.split(' ')[0]):''}!</h2><p class="lead">Confira o resumo do seu plano antes de gerar.</p>
+    <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+      <div class="kpi"><div class="kpi-v">${prev.weeks.length}</div><div class="kpi-l">Semanas</div><div class="kpi-s">${fmtDY(prev.weeks[0].start)} → ${fmtDY(prev.weeks[prev.weeks.length-1].end)}</div></div>
+      <div class="kpi"><div class="kpi-v">${hLabel(st2.capacidade)}</div><div class="kpi-l">Horas disponíveis</div><div class="kpi-s">${hLabel(st2.semanal)} por semana</div></div>
+      <div class="kpi"><div class="kpi-v">${st2.assuntos}</div><div class="kpi-l">Assuntos</div><div class="kpi-s">${hLabel(st2.necessario)} estimadas</div></div>
+      <div class="kpi"><div class="kpi-v" style="color:${st2.cobertura>=100?'var(--ok)':st2.cobertura>=80?'var(--warn)':'var(--bad)'}">${Math.min(100,st2.cobertura)}%</div><div class="kpi-l">Cobertura</div><div class="kpi-s">${st2.cobertura>=100?'cabe com folga':'plano apertado'}</div></div>
+    </div>
+    ${prev.alert ? `<div class="hint warn">${prev.alert}</div>` : ''}
+    <div class="small muted" style="line-height:1.6">${prev.how}</div>`;
+  }
+  $('ob-body').innerHTML = h;
+}
+function finishOB(){
+  const had = !!S.profile;
+  S.profile = OB; S.plan = buildPlan(OB); weekView = 0;
+  closeOB(); saveNow(false); renderAll(); goTab('painel');
+  toast(had ? '🔄 Plano refeito com o novo perfil' : '✨ Seu plano está pronto!');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  GERAÇÃO DO PLANO POR SEMANAS
+// ════════════════════════════════════════════════════════════════
+const FOCO = { teoria:[.7,.3], equilibrado:[.5,.5], questoes:[.3,.7] };
+const EXP = { iniciante:1.25, intermediario:1, avancado:.8 };
+const RITMO = { leve:.7, normal:.8, intenso:.9 };     // parte da semana para conteúdo novo (o resto: revisões)
+const NIVEL_H = { 1:1.4, 2:1, 3:.65 };                // multiplicador de horas por nível
+
+function topicHours(t, p){
+  const base = 2 * (NIVEL_H[p.niveis[t.disc]||1]) * (EXP[p.experiencia]||1) * (t.nome.length > 90 ? 1.25 : 1);
+  return Math.round(base*4)/4;   // múltiplos de 15 min
+}
+function buildPlan(p){
+  const start = mondayOf(p.inicio);
+  let end, mode = p.situacao;
+  if(mode === 'aberto') end = addDays(p.dataProva, -1);
+  else if(mode === 'previsto') end = p.dataAlvo ? addDays(p.dataAlvo, -1) : addDays(start, 16*7-1);
+  else end = addDays(start, 12*7-1);
+  const nW = Math.max(1, Math.ceil((diffDays(start, end)+1)/7));
+  const semanal = [0,1,2,3,4,5,6].reduce((s,d)=>s+(+p.horas[d]||0),0);
+  const share = RITMO[p.ritmo] || .8;
+
+  // Fases
+  let reta = 0, base = 0;
+  if(mode === 'aberto') reta = nW >= 12 ? 3 : nW >= 8 ? 2 : nW >= 4 ? 1 : 0;
+  if(mode === 'previsto') base = Math.min(4, Math.floor(nW/3));
+  if(mode === 'sem') { base = 3; reta = 2; }
+  const contentWeeks = nW - reta;
+
+  // Assuntos pendentes, com horas estimadas
+  const pend = TOPICS.filter(t => !TS(t.tid).done).map(t => ({...t, h: topicHours(t,p)}));
+  const necessario = pend.reduce((s,t)=>s+t.h,0);
+  let capConteudo = 0;
+  const weeks = [];
+  for(let i=0;i<nW;i++){
+    const ws = addDays(start, i*7), we = addDays(ws, 6);
+    // Dias úteis da semana dentro do intervalo do plano
+    let cap = 0; for(let d=0; d<7; d++){ const k=addDays(ws,d); if(k < p.inicio || k > end) continue; cap += +p.horas[parseKey(k).getDay()]||0; }
+    const phase = i >= contentWeeks ? (mode==='sem'?'ciclo':'reta') : i < base ? 'base' : 'conteudo';
+    weeks.push({ n:i+1, start:ws, end:we, phase, cap, capNew: phase==='reta'||phase==='ciclo' ? 0 : cap*share, items:[] });
+    if(phase!=='reta' && phase!=='ciclo') capConteudo += cap*share;
+  }
+  // Se não cabe tudo, comprime as horas de cada assunto (mínimo 45 min)
+  const fator = necessario > 0 ? Math.min(1, capConteudo / necessario) : 1;
+  pend.forEach(t => t.hp = Math.max(.75, Math.round(t.h*fator*4)/4));
+
+  // Peso de cada disciplina: importância × fraqueza × (base antes do edital)
+  const w = {}; EDITAL.forEach(d => { w[d.id] = (p.pesos[d.id]||2) * (4-(p.niveis[d.id]||1)) ; });
+  const queues = {}; EDITAL.forEach(d => queues[d.id] = pend.filter(t => t.disc === d.id));
+  const used = {}; EDITAL.forEach(d => used[d.id] = 0);
+
+  weeks.forEach(wk => {
+    if(wk.capNew <= 0) return;
+    let left = wk.capNew, guard = 0, perDisc = {};
+    while(left > .5 && guard++ < 200){
+      const cand = EDITAL.filter(d => queues[d.id].length && (wk.phase!=='base' || d.basica));
+      if(!cand.length) break;
+      // escolhe a disciplina mais "atrasada" em relação ao seu peso; no máx. 3 assuntos dela por semana
+      cand.sort((a,b) => (used[a.id]/w[a.id]) - (used[b.id]/w[b.id]));
+      const d = cand.find(c => (perDisc[c.id]||0) < 3) || null; if(!d) break;
+      const t = queues[d.id][0];
+      if(t.hp > left + .5 && wk.items.length) break;
+      queues[d.id].shift(); used[d.id] += t.hp; perDisc[d.id] = (perDisc[d.id]||0)+1; left -= t.hp;
+      const [ft, fq] = FOCO[p.foco] || FOCO.equilibrado;
+      wk.items.push({ id:'n'+t.tid, kind:'novo', tid:t.tid, disc:t.disc, h:t.hp, ht:Math.round(t.hp*ft*4)/4, hq:Math.round(t.hp*fq*4)/4 });
+    }
+  });
+  // O que sobrou (plano apertado) vai, em ordem, para as últimas semanas de conteúdo
+  const sobra = EDITAL.flatMap(d => queues[d.id]);
+  if(sobra.length && contentWeeks > 0){
+    sobra.forEach((t,i) => { const wk = weeks[Math.max(0, contentWeeks-1 - (i % Math.max(1, Math.min(3, contentWeeks))))]; wk.items.push({ id:'n'+t.tid, kind:'novo', tid:t.tid, disc:t.disc, h:t.hp, ht:t.hp/2, hq:t.hp/2, extra:true }); });
+  }
+  // Conteúdo terminou antes do fim: as semanas que ficaram vazias viram revisão + simulados
+  weeks.forEach(wk => { if(wk.phase !== 'reta' && wk.phase !== 'ciclo' && !wk.items.length && wk.cap > 0) wk.phase = mode === 'aberto' ? 'reta' : 'ciclo'; });
+  // Reta final / ciclo: revisão por disciplina + simulados
+  weeks.filter(wk => wk.phase==='reta' || wk.phase==='ciclo').forEach((wk, i, arr) => {
+    const ordem = EDITAL.slice().sort((a,b) => w[b.id]-w[a.id]);
+    const sims = Math.max(1, Math.round(wk.cap / 12));
+    const hSim = Math.min(4, Math.max(2, wk.cap*.3/sims));
+    for(let s=0;s<sims;s++) wk.items.push({ id:'s'+wk.n+'_'+s, kind:'simulado', disc:null, h:Math.round(hSim*4)/4 });
+    const restante = wk.cap - sims*hSim;
+    const porDisc = ordem.slice(0, Math.max(3, Math.min(ordem.length, Math.round(restante/1.5))));
+    const totW = porDisc.reduce((s,d)=>s+w[d.id],0);
+    porDisc.forEach(d => wk.items.push({ id:'r'+wk.n+'_'+d.id, kind:'revdisc', disc:d.id, h:Math.max(.75, Math.round(restante*w[d.id]/totW*4)/4) }));
+  });
+  weeks.forEach(distributeDays.bind(null, p, end));
+
+  const cobertura = necessario > 0 ? Math.round(capConteudo / necessario * 100) : 100;
+  const capacidade = weeks.reduce((s,wk)=>s+wk.cap,0);
+  let alert = '';
+  if(cobertura < 80) alert = `⚠️ O tempo disponível cobre cerca de ${cobertura}% do tempo ideal. Cada assunto recebeu menos horas e o foco vai para questões. Se puder, aumente as horas por dia ou o ritmo.`;
+  else if(cobertura < 100) alert = `O plano está um pouco apertado (${cobertura}% do tempo ideal): alguns assuntos ficaram com menos horas.`;
+  const modoTxt = { aberto:`Edital aberto: ${nW} semanas até a prova em ${fmtDY(p.dataProva)}${reta?`, com ${reta} semana(s) finais só de revisão e simulados`:''}.`,
+    previsto:`Edital previsto: ${nW} semanas${p.dataAlvo?` até a data estimada (${fmtDY(p.dataAlvo)})`:' (estimativa padrão)'}; as ${base} primeiras focam nas disciplinas de base.`,
+    sem:`Sem previsão: ciclo de ${nW} semanas — ${base} de base, ${contentWeeks-base} de conteúdo completo e ${reta} de revisão e questões. Ao terminar, replaneje para um novo ciclo.` }[mode];
+  const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana; ${Math.round(share*100)}% vai para assuntos novos e o restante para revisões (1, 7 e 30 dias depois de cada assunto concluído). Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível e experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}. Disciplinas fracas e importantes aparecem com mais frequência, e cada semana mistura várias disciplinas para não cansar.`;
+  return { createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
+}
+function distributeDays(p, end, wk){
+  // Cada item vai para o dia com mais tempo livre (proporcional), para espalhar a semana
+  const r = RITMO[p.ritmo] || .8;
+  const days = []; for(let d=0; d<7; d++){ const k=addDays(wk.start,d); const ok = k >= p.inicio && k <= end; days.push({k, cap: ok ? (+p.horas[parseKey(k).getDay()]||0) : 0, used:0}); }
+  const active = days.filter(d => d.cap > 0); if(!active.length){ wk.items.forEach(it => it.day = wk.start); return; }
+  wk.items.forEach(it => {
+    let best = active[0], bestFree = -Infinity;
+    active.forEach(d => { const free = d.cap*(it.kind==='novo'?r:1) - d.used; if(free > bestFree + 1e-9){ best = d; bestFree = free; } });
+    it.day = best.k; best.used += it.h;
+  });
+  // mantém a ordem cronológica dentro da semana
+  wk.items.sort((x,y) => x.day.localeCompare(y.day));
+}
+function replan(){
+  if(!S.profile) return openOB();
+  confirmBox('Replanejar a partir de hoje?', 'As semanas são refeitas a partir de hoje com o mesmo perfil, considerando só os assuntos ainda não concluídos. Seu progresso é mantido.', () => {
+    S.profile.inicio = today(); S.plan = buildPlan(S.profile); weekView = 0; saveNow(false); renderAll(); toast('🔄 Plano refeito a partir de hoje');
+  });
+}
+function pushPending(){
+  const wk = currentWeek(weekView); if(!wk) return;
+  const next = S.plan.weeks[S.plan.weeks.indexOf(wk)+1];
+  if(!next){ toast('Esta é a última semana do plano'); return; }
+  const pend = wk.items.filter(it => !itemDone(it) && it.kind==='novo');
+  if(!pend.length){ toast('Nada pendente nesta semana 🎉'); return; }
+  pend.forEach(it => { wk.items.splice(wk.items.indexOf(it),1); next.items.unshift(Object.assign(it,{adiado:true})); });
+  distributeDays(S.profile, S.plan.end, next);
+  save(); renderAll(); toast(`↪ ${pend.length} assunto(s) levados para a semana ${next.n}`);
+}
+
+// ── Consultas do plano ──────────────────────────────────────────
+function currentWeekIndex(){ if(!S.plan) return 0; const t = today(); const i = S.plan.weeks.findIndex(w => t >= w.start && t <= w.end); return i >= 0 ? i : (t < S.plan.weeks[0].start ? 0 : S.plan.weeks.length-1); }
+function currentWeek(offset){ if(!S.plan) return null; const i = Math.min(Math.max(0, currentWeekIndex()+(offset||0)), S.plan.weeks.length-1); return S.plan.weeks[i]; }
+function itemDone(it){ return it.kind==='novo' ? TS(it.tid).done : !!S.plan.done[it.id]; }
+function weekRevs(wk){ return S.revs.filter(r => r.date >= wk.start && r.date <= wk.end); }
+function toggleItem(id, wkN){
+  const wk = S.plan.weeks.find(w => w.n === wkN); const it = wk && wk.items.find(i => i.id === id); if(!it) return;
+  if(it.kind === 'novo') setTopicDone(it.tid, !TS(it.tid).done, it.day);
+  else S.plan.done[id] = !S.plan.done[id];
+  save(); renderAll();
+}
+function setTopicDone(tid, done, dateKey){
+  const ts = TS(tid); ts.done = done;
+  if(done){
+    ts.doneAt = dateKey && dateKey <= today() ? dateKey : today();
+    if(!S.revs.some(r => r.tid === tid && r.from === ts.doneAt)) REV_DAYS.forEach(n => S.revs.push({ id:tid+'@'+ts.doneAt+'+'+n, tid, from:ts.doneAt, n, date:addDays(ts.doneAt,n), done:false }));
+  } else {
+    ts.doneAt = null; S.revs = S.revs.filter(r => !(r.tid === tid && !r.done));
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDERIZAÇÃO
+// ════════════════════════════════════════════════════════════════
+function renderAll(){ renderSide(); if(!S.plan) return; renderPainel(); renderSemanas(); renderEdital(); renderEstudar(); renderRevisoes(); renderHistorico(); renderPerfil(); renderSaved(); }
+
+function stats(){
+  let done=0, ac=0, er=0; TOPICS.forEach(t => { const s=TS(t.tid); if(s.done) done++; ac+=+s.ac||0; er+=+s.er||0; });
+  const q = ac+er; return { done, total:TOPICS.length, pct: Math.round(done/TOPICS.length*100), ac, er, q, ap: q ? Math.round(ac/q*100) : null };
+}
+function renderSide(){
+  const p = S.profile;
+  const sit = !p ? EDITAL_META.situacao : p.situacao;
+  const stTxt = { aberto:'Edital aberto', previsto:'Edital previsto', sem:'Sem previsão', sem_edital:'Sem previsão' }[sit];
+  $('side-info').innerHTML = `<div><div class="si-l">Concurso</div><div class="si-v" title="${esc(EDITAL_META.concurso)}">${esc(EDITAL_META.concurso)}</div></div>
+    <div><div class="si-l">Cargo · Banca</div><div class="si-v">${esc(EDITAL_META.cargo)} · ${esc(EDITAL_META.banca)}</div></div>
+    <span class="status-pill st-${sit==='sem_edital'?'sem':sit}">${stTxt}</span>`;
+  const cd = $('countdown');
+  if(p && p.situacao==='aberto' && p.dataProva){ const n = diffDays(today(), p.dataProva); cd.style.display=''; cd.innerHTML = `<div><div class="cd-l">Data da prova</div><div class="cd-d">${fmtDY(p.dataProva)}</div></div><div class="cd-n">${n>0?n:n===0?'Hoje':'—'}<small>${n>0?'dias':''}</small></div>`; }
+  else if(p && S.plan){ const wi = currentWeekIndex(); cd.style.display=''; cd.innerHTML = `<div><div class="cd-l">${p.situacao==='sem'?'Ciclo de estudos':'Plano de preparação'}</div><div class="cd-d">até ${fmtDY(S.plan.end)}</div></div><div class="cd-n">${wi+1}/${S.plan.weeks.length}<small>semana</small></div>`; }
+  else cd.style.display='none';
+  const atr = S.revs.filter(r => !r.done && r.date <= today()).length;
+  const rc = $('rev-count'); rc.style.display = atr ? '' : 'none'; rc.textContent = atr;
+}
+function taskHTML(it, wk){
+  const done = itemDone(it); const d = it.disc ? discById(it.disc) : null; const cor = d ? corOf(d.id) : 'var(--signal-400)';
+  let name='', meta='', tags='';
+  if(it.kind==='novo'){ const t = topicById(it.tid); name = t.nome; meta = `${hLabel(it.h)} · ${hLabel(it.ht)} teoria + ${hLabel(it.hq)} questões`; if(it.adiado) tags += '<span class="tag">adiado</span>'; if(it.extra) tags += '<span class="tag rev">apertado</span>'; }
+  if(it.kind==='simulado'){ name = 'Simulado no estilo '+EDITAL_META.banca+' + correção comentada'; meta = hLabel(it.h); tags = '<span class="tag sim">simulado</span>'; }
+  if(it.kind==='revdisc'){ name = 'Revisão geral de '+d.nome+' + questões dos erros'; meta = hLabel(it.h); tags = '<span class="tag rev">revisão</span>'; }
+  return `<div class="task${done?' done':''}" style="--dc:${cor}" onclick="toggleItem('${it.id}',${wk.n})"><input type="checkbox" ${done?'checked':''} tabindex="-1"><div style="min-width:0"><div class="t-d">${d?esc(d.nome):'Simulado'}</div><div class="t-name" title="${esc(name)}">${tags}${esc(name)}</div><div class="t-meta">${meta}</div></div></div>`;
+}
+function revTaskHTML(r){
+  const t = topicById(r.tid); const cor = corOf(t.disc);
+  return `<div class="task${r.done?' done':''}" style="--dc:${cor}" onclick="toggleRev('${r.id}')"><input type="checkbox" ${r.done?'checked':''} tabindex="-1"><div style="min-width:0"><div class="t-d">${esc(discById(t.disc).nome)}</div><div class="t-name" title="${esc(t.nome)}"><span class="tag rev">rev. ${r.n}d</span>${esc(t.nome)}</div><div class="t-meta">~${r.n===1?'20':r.n===7?'30':'40'} min · 10 questões</div></div></div>`;
+}
+function daysHTML(wk){
+  const p = S.profile, t = today();
+  return [0,1,2,3,4,5,6].map(i => {
+    const k = addDays(wk.start, i), dow = parseKey(k).getDay();
+    const out = k < S.plan.start || k > S.plan.end || k < p.inicio;
+    const cap = out ? 0 : (+p.horas[dow]||0);
+    const items = wk.items.filter(it => it.day === k), revs = S.revs.filter(r => r.date === k);
+    const h = items.reduce((s,it)=>s+it.h,0);
+    return `<div class="day${k===t?' today':''}${cap===0?' off':''}"><div class="day-h"><span class="day-n">${DOW[dow]} ${fmtD(k)}</span><span class="day-c">${cap?hLabel(h)+' / '+hLabel(cap):'folga'}</span></div>${items.map(it=>taskHTML(it,wk)).join('')}${revs.map(revTaskHTML).join('')}</div>`;
+  }).join('');
+}
+function weekProgress(wk){ const all = wk.items.length + weekRevs(wk).length; const d = wk.items.filter(itemDone).length + weekRevs(wk).filter(r=>r.done).length; return all ? Math.round(d/all*100) : 0; }
+const PHASE = { base:['Base','ph-base'], conteudo:['Conteúdo','ph-conteudo'], reta:['Reta final','ph-reta'], ciclo:['Revisão do ciclo','ph-ciclo'] };
+
+function renderPainel(){
+  const s = stats(), p = S.profile, wk = currentWeek(0), wi = currentWeekIndex();
+  $('hero-pct').textContent = s.pct+'%'; $('hero-bar').style.width = s.pct+'%';
+  $('hero-sub').textContent = `${s.done} de ${s.total} assuntos concluídos`;
+  const esperado = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo').length,0);
+  const feitosPlano = S.plan.weeks.slice(0, wi).reduce((n,w)=>n+w.items.filter(i=>i.kind==='novo'&&itemDone(i)).length,0);
+  $('hero-plan').innerHTML = wi === 0 ? `Semana ${wi+1} de ${S.plan.weeks.length}. Bons estudos${p.nome?', '+esc(p.nome.split(' ')[0]):''}!` :
+    feitosPlano >= esperado ? `✅ Você está em dia com o plano (semana ${wi+1} de ${S.plan.weeks.length}).` : `⏳ ${esperado-feitosPlano} assunto(s) das semanas anteriores ainda pendentes — use “Adiar pendentes” ou “Replanejar”.`;
+  $('h-ac').textContent = s.ac; $('h-er').textContent = s.er; $('h-q').textContent = s.q; $('h-ap').textContent = s.ap===null?'—':s.ap+'%';
+  const ini = mondayOf(today()); const regsW = S.regs.filter(r => r.date >= ini);
+  const hW = regsW.reduce((a,r)=>a+r.h,0); const meta = [0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0);
+  const streak = calcStreak();
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="kpi-v">${hLabel(hW)}</div><div class="kpi-l">Estudado nesta semana</div><div class="kpi-s">meta ${hLabel(meta)}</div><div class="bar" style="margin-top:8px;height:5px"><i style="width:${Math.min(100,meta?hW/meta*100:0)}%"></i></div></div>
+    <div class="kpi"><div class="kpi-v">${weekProgress(wk)}%</div><div class="kpi-l">Tarefas da semana</div><div class="kpi-s">${wk.items.filter(itemDone).length} de ${wk.items.length} + revisões</div></div>
+    <div class="kpi"><div class="kpi-v">🔥 ${streak}</div><div class="kpi-l">Dias seguidos</div><div class="kpi-s">${streak?'continue amanhã':'registre um estudo hoje'}</div></div>
+    <div class="kpi"><div class="kpi-v">${S.revs.filter(r=>!r.done&&r.date<=today()).length}</div><div class="kpi-l">Revisões pendentes</div><div class="kpi-s">${S.revs.filter(r=>r.done).length} feitas</div></div>`;
+  $('plan-alert').innerHTML = S.plan.alert ? `<div class="hint warn">${S.plan.alert}</div>` : '';
+  $('pw-title').textContent = `Semana ${wk.n} · ${fmtD(wk.start)} a ${fmtD(wk.end)}`;
+  $('pw-sub').innerHTML = `<span class="phase ${PHASE[wk.phase][1]}">${PHASE[wk.phase][0]}</span> &nbsp; ${hLabel(wk.items.reduce((a,i)=>a+i.h,0))} planejadas · ${weekRevs(wk).length} revisões`;
+  $('pw-days').innerHTML = daysHTML(wk);
+  const hoje = S.revs.filter(r => !r.done && r.date <= today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  $('p-revs').innerHTML = hoje.length ? `<div style="display:flex;flex-direction:column;gap:8px">${hoje.map(revTaskHTML).join('')}</div>` : '<div class="empty">Nenhuma revisão para hoje 🎉</div>';
+  const weak = EDITAL.map(d => { let ac=0, er=0; TOPICS.filter(t=>t.disc===d.id).forEach(t=>{ ac+=+TS(t.tid).ac||0; er+=+TS(t.tid).er||0; }); return {d, ac, er, q:ac+er, p: ac+er ? Math.round(ac/(ac+er)*100) : null}; }).filter(x => x.q >= 5).sort((a,b)=>a.p-b.p).slice(0,5);
+  $('p-weak').innerHTML = weak.length ? weak.map(x => `<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px"><i class="dot" style="background:${corOf(x.d.id)}"></i><span class="small">${esc(x.d.nome)}</span></div><span class="pill ${pctClass(x.p,x.q)}">${x.p}%</span></div>`).join('') : '<div class="empty">Registre acertos e erros para ver suas disciplinas mais fracas.</div>';
+}
+function weekNav(d){ weekView = d === 0 ? 0 : weekView + d; const i = currentWeekIndex()+weekView; if(i < 0) weekView = -currentWeekIndex(); if(i > S.plan.weeks.length-1) weekView = S.plan.weeks.length-1-currentWeekIndex(); renderSemanas(); }
+function renderSemanas(){
+  const wk = currentWeek(weekView), pr = weekProgress(wk);
+  $('w-title').textContent = `Semana ${wk.n} de ${S.plan.weeks.length}`;
+  $('w-phase').innerHTML = `<span class="phase ${PHASE[wk.phase][1]}">${PHASE[wk.phase][0]}</span>`;
+  $('w-sub').textContent = `${fmtDY(wk.start)} a ${fmtDY(wk.end)} · ${hLabel(wk.items.reduce((a,i)=>a+i.h,0))} planejadas de ${hLabel(wk.cap)} disponíveis · ${pr}% concluído`;
+  $('w-bar').style.width = pr+'%';
+  $('w-days').innerHTML = daysHTML(wk);
+  const novos = wk.items.filter(i=>i.kind==='novo');
+  $('w-foot').textContent = novos.length ? `${novos.filter(itemDone).length} de ${novos.length} assuntos novos · ${weekRevs(wk).length} revisões agendadas` : 'Semana de revisão e simulados';
+  const ci = currentWeekIndex();
+  $('w-list').innerHTML = S.plan.weeks.map((w,i) => { const p2 = weekProgress(w); return `<div class="wk-row${w===wk?' cur':''}" onclick="weekView=${i-ci};renderSemanas()"><div class="wk-num">S${w.n}</div><div class="wk-dates">${fmtD(w.start)} – ${fmtD(w.end)}${i===ci?' · hoje':''}</div><span class="phase ${PHASE[w.phase][1]}" style="font-size:9px">${PHASE[w.phase][0]}</span><div class="wk-bar bar" style="height:5px"><i style="width:${p2}%"></i></div><div class="wk-pct" style="color:${p2===100?'var(--ok)':'var(--mid)'}">${p2}%</div></div>`; }).join('');
+  $('w-how').innerHTML = esc(S.plan.how) + `<br><br><b style="color:#fff">Dica:</b> clique numa tarefa para marcá-la como feita. Assuntos concluídos geram revisões automáticas. Se a semana atrasar, use <b>Adiar pendentes</b>; se mudou de rotina, refaça o questionário em <b>Meu perfil</b>.`;
+}
+function weekOfTopic(tid){ const w = S.plan.weeks.find(w => w.items.some(i => i.tid === tid)); return w ? w.n : null; }
+function renderEdital(){
+  const open = new Set([...document.querySelectorAll('.disc.open')].map(e => e.dataset.id));
+  const cw = currentWeek(0);
+  $('ed-list').innerHTML = EDITAL.map(d => {
+    const ts = TOPICS.filter(t=>t.disc===d.id); let ac=0, er=0, dn=0; ts.forEach(t=>{ const s=TS(t.tid); ac+=+s.ac||0; er+=+s.er||0; if(s.done) dn++; });
+    const q = ac+er, p = q ? Math.round(ac/q*100) : null, cp = Math.round(dn/ts.length*100), cor = corOf(d.id);
+    const rows = d.grupos.map((g,gi) => `<tr class="grp"><td colspan="7">${esc(g.nome)}</td></tr>` + g.topicos.map((tn,ti) => {
+      const tid = d.id+'.'+gi+'.'+ti, s = TS(tid), tq = (+s.ac||0)+(+s.er||0), tp = tq ? Math.round((+s.ac||0)/tq*100) : null, wn = weekOfTopic(tid);
+      const show = edFilter==='todos' || (edFilter==='pendentes'&&!s.done) || (edFilter==='concluidos'&&s.done) || (edFilter==='questoes'&&tq>0) || (edFilter==='semana'&&cw.items.some(i=>i.tid===tid));
+      return `<tr class="${s.done?'done':''}" style="${show?'':'display:none'}"><td><input type="checkbox" class="cbx" ${s.done?'checked':''} onchange="setTopicDone('${tid}',this.checked);save();renderAll()"></td><td class="tp">${esc(tn)}</td><td class="wk-badge">${wn?'Semana '+wn:'—'}</td><td class="small muted">${s.doneAt?fmtDY(s.doneAt):'—'}</td><td><input class="qi" type="number" min="0" value="${s.ac||''}" placeholder="0" style="color:var(--ok)" onchange="TS('${tid}').ac=+this.value||0;save();renderAll()"> × <input class="qi" type="number" min="0" value="${s.er||''}" placeholder="0" style="color:var(--bad)" onchange="TS('${tid}').er=+this.value||0;save();renderAll()"></td><td style="text-align:center;font-weight:700">${tq||'—'}</td><td style="text-align:center"><span class="pill ${pctClass(tp,tq)}">${tp===null?'—':tp+'%'}</span></td></tr>`;
+    }).join('')).join('');
+    return `<div class="disc${open.has(d.id)?' open':''}" data-id="${d.id}" style="--dc:${cor}"><div class="disc-h" onclick="this.parentNode.classList.toggle('open')"><i class="dot" style="background:${cor}"></i><div style="min-width:0"><div class="disc-name">${esc(d.nome)}${d.basica?' <span class="tag">base</span>':''}</div><div class="disc-sub">${dn}/${ts.length} assuntos <span class="bar"><i style="width:${cp}%"></i></span> ${cp}%</div></div><div class="disc-stats"><div class="ds"><div class="ds-v" style="color:var(--ok)">${ac}</div><div class="ds-l">Acertos</div></div><div class="ds"><div class="ds-v" style="color:var(--bad)">${er}</div><div class="ds-l">Erros</div></div><span class="pill ${pctClass(p,q)}">${p===null?'—':p+'%'}</span><span class="chev">▼</span></div></div><div class="disc-b"><table><thead><tr><th>✓</th><th>Assunto</th><th>No plano</th><th>Concluído</th><th>Acertos × Erros</th><th style="text-align:center">Total</th><th style="text-align:center">%</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }).join('');
+}
+function allDiscs(o){ document.querySelectorAll('.disc').forEach(e => e.classList.toggle('open', o)); }
+
+// ── Estudar: cronômetro + registro ──────────────────────────────
+let cr = { t0:null, acc:0, run:false, iv:null };
+const crSecs = () => cr.acc + (cr.run ? Math.floor((Date.now()-cr.t0)/1000) : 0);
+function crShow(){ const s = crSecs(); $('cr').textContent = pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60); }
+function crPersist(){ try{ localStorage.setItem(KEY+'::crono', JSON.stringify({t0:cr.t0, acc:cr.acc, run:cr.run, at:Date.now()})); }catch(e){} }
+function crUI(){
+  $('cr').className = 'crono'+(cr.run?' run':cr.acc?' pause':'');
+  $('cr-st').textContent = cr.run ? 'Estudando…' : cr.acc ? 'Pausado' : 'Pronto para iniciar';
+  $('cr-start').style.display = cr.run||cr.acc ? 'none' : ''; $('cr-pause').style.display = cr.run||cr.acc ? '' : 'none'; $('cr-stop').style.display = cr.run||cr.acc ? '' : 'none';
+  $('cr-pause').textContent = cr.run ? '⏸ Pausar' : '▶ Retomar';
+}
+function crStart(){ cr.run=true; cr.t0=Date.now(); cr.iv=setInterval(()=>{crShow(); if(Date.now()%5000<500) crPersist();},500); crUI(); crPersist(); }
+function crPause(){ if(cr.run){ cr.acc += Math.floor((Date.now()-cr.t0)/1000); cr.run=false; cr.t0=null; clearInterval(cr.iv); } else { cr.run=true; cr.t0=Date.now(); cr.iv=setInterval(crShow,500); } crUI(); crShow(); crPersist(); }
+function crStop(){
+  if(cr.run) crPause();
+  const s = cr.acc; cr = {t0:null,acc:0,run:false,iv:null}; crUI(); crShow(); crPersist();
+  if(s >= 60){ $('r-h').value = Math.floor(s/3600); $('r-m').value = Math.round(s%3600/60); $('r-date').value = today(); toast('⏱ Tempo levado para o registro: confira e salve'); $('r-disc').focus(); }
+}
+function crRestore(){ try{ const c = JSON.parse(localStorage.getItem(KEY+'::crono')||'null'); if(!c || Date.now()-c.at > 12*3600e3) return; cr.acc=c.acc||0; cr.run=!!c.run; cr.t0=c.run?c.t0:null; if(cr.run) cr.iv=setInterval(crShow,500); crUI(); crShow(); }catch(e){} }
+function fillTopicSelect(){ const d = $('r-disc').value; $('r-topic').innerHTML = '<option value="">— assunto (opcional) —</option>' + TOPICS.filter(t=>t.disc===d).map(t=>`<option value="${t.tid}">${esc(t.nome)}</option>`).join(''); }
+function renderEstudar(){
+  if(!$('r-disc').options.length){ $('r-disc').innerHTML = EDITAL.map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join(''); $('r-disc').onchange = fillTopicSelect; fillTopicSelect(); $('r-date').value = today(); }
+  const wk = currentWeek(0); const prox = wk.items.find(i => i.day >= today() && !itemDone(i)) || wk.items.find(i => !itemDone(i));
+  $('cr-sug').innerHTML = prox ? (prox.kind==='novo' ? `<span style="flex:1">👉 Sugestão para agora: <b>${esc(discById(prox.disc).nome)}</b> — ${esc(topicById(prox.tid).nome)}</span><button class="btn btn-g btn-s" onclick="useSug('${prox.disc}','${prox.tid}')">Usar e iniciar</button>` : `<span>👉 Sugestão para agora: ${prox.kind==='simulado'?'simulado':'revisão de '+esc(discById(prox.disc).nome)}</span>`) : '<span>🎉 Tudo da semana feito. Que tal uma revisão ou questões?</span>';
+}
+function useSug(d, tid){ $('r-disc').value = d; fillTopicSelect(); $('r-topic').value = tid; if(!cr.run && !cr.acc) crStart(); }
+function addReg(){
+  const date = $('r-date').value, h = (+$('r-h').value||0) + (+$('r-m').value||0)/60, disc = $('r-disc').value, tid = $('r-topic').value, ac = +$('r-ac').value||0, er = +$('r-er').value||0;
+  if(!date){ toast('⚠️ Informe a data'); return; }
+  if(h <= 0 && ac+er === 0){ toast('⚠️ Informe o tempo ou as questões'); return; }
+  S.regs.push({ id:Date.now()+'', date, h:Math.round(h*100)/100, disc, tid, tipo:$('r-tipo').value, ac, er, obs:$('r-obs').value.trim() });
+  if(tid){ const s = TS(tid); s.ac = (+s.ac||0)+ac; s.er = (+s.er||0)+er; if($('r-done').checked && !s.done) setTopicDone(tid, true, date); }
+  ['r-h','r-m','r-ac','r-er','r-obs'].forEach(i => $(i).value=''); $('r-done').checked = false;
+  save(); renderAll(); toast('✅ Registro salvo');
+}
+
+// ── Revisões ────────────────────────────────────────────────────
+function toggleRev(id){ const r = S.revs.find(r => r.id === id); if(r){ r.done = !r.done; r.doneAt = r.done ? today() : null; save(); renderAll(); } }
+function renderRevisoes(){
+  const t = today();
+  const b = { atrasadas:S.revs.filter(r=>!r.done&&r.date<t), hoje:S.revs.filter(r=>!r.done&&r.date===t), proximas:S.revs.filter(r=>!r.done&&r.date>t), feitas:S.revs.filter(r=>r.done) };
+  document.querySelectorAll('#rv-filters .chip').forEach(c => { const k=c.dataset.f; c.classList.toggle('on', k===rvFilter); c.textContent = ({atrasadas:'Atrasadas',hoje:'Hoje',proximas:'Próximas',feitas:'Feitas'})[k]+' ('+b[k].length+')'; });
+  const list = b[rvFilter].slice().sort((a,c)=>a.date.localeCompare(c.date));
+  $('rv-body').innerHTML = list.length ? list.map(r => { const tp = topicById(r.tid), d = discById(tp.disc), dl = diffDays(t, r.date);
+    return `<tr><td><input type="checkbox" class="cbx" ${r.done?'checked':''} onchange="toggleRev('${r.id}')"></td><td><span class="row" style="gap:6px"><i class="dot" style="background:${corOf(d.id)}"></i>${esc(d.nome)}</span></td><td>${esc(tp.nome)}</td><td class="small muted">${fmtDY(r.from)}</td><td><span class="tag rev">${r.n} dia${r.n>1?'s':''}</span></td><td><span class="pill ${r.done?'p-g':dl<0?'p-r':dl===0?'p-y':'p-n'}">${r.done?'feita':dl<0?Math.abs(dl)+'d atraso':dl===0?'hoje':fmtD(r.date)}</span></td></tr>`; }).join('') : '<tr><td colspan="6" class="empty">Nada por aqui.</td></tr>';
+}
+
+// ── Histórico e constância ──────────────────────────────────────
+function studiedDays(){ return new Set(S.regs.filter(r => r.h > 0 || r.ac+r.er > 0).map(r => r.date)); }
+function calcStreak(){ const s = studiedDays(); let k = today(); if(!s.has(k)) k = addDays(k,-1); let n=0; while(s.has(k)){ n++; k = addDays(k,-1); } return n; }
+function renderHistorico(){
+  const tot = S.regs.reduce((a,r)=>a+r.h,0), dias = studiedDays().size, q = S.regs.reduce((a,r)=>a+r.ac+r.er,0);
+  let best=0, run=0, prev=null; [...studiedDays()].sort().forEach(k => { run = prev && diffDays(prev,k)===1 ? run+1 : 1; best = Math.max(best, run); prev = k; });
+  $('hist-kpis').innerHTML = `<div class="kpi"><div class="kpi-v">${hLabel(tot)}</div><div class="kpi-l">Total estudado</div></div><div class="kpi"><div class="kpi-v">${dias}</div><div class="kpi-l">Dias com estudo</div><div class="kpi-s">média ${hLabel(dias?tot/dias:0)}/dia</div></div><div class="kpi"><div class="kpi-v">${q}</div><div class="kpi-l">Questões registradas</div></div><div class="kpi"><div class="kpi-v">🏆 ${best}</div><div class="kpi-l">Maior sequência</div><div class="kpi-s">atual: ${calcStreak()}</div></div>`;
+  // horas por semana do plano (8 semanas em torno da atual)
+  const ci = currentWeekIndex(), from = Math.max(0, ci-5), ws = S.plan.weeks.slice(from, from+8);
+  const hs = ws.map(w => S.regs.filter(r => r.date>=w.start && r.date<=w.end).reduce((a,r)=>a+r.h,0)), mx = Math.max(1, ...hs, ...ws.map(w=>w.cap));
+  $('h-bars').innerHTML = ws.map((w,i) => `<div class="bc"><div class="bv">${hs[i]?hLabel(hs[i]):''}</div><div class="bb${hs[i]?' f':''}" style="height:${Math.max(2,hs[i]/mx*100)}%" title="Meta ${hLabel(w.cap)}"></div><div class="bl" style="${w===S.plan.weeks[ci]?'color:var(--signal-400)':''}">S${w.n}</div></div>`).join('');
+  $('h-bars-sub').textContent = 'Meta semanal: '+hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+S.profile.horas[d]||0),0));
+  // mapa de calor: 12 colunas (semanas) × 7 linhas
+  const start = addDays(mondayOf(today()), -77), byDay = {}; S.regs.forEach(r => byDay[r.date] = (byDay[r.date]||0)+r.h);
+  let cells = ''; for(let row=0; row<7; row++) for(let col=0; col<12; col++){ const k = addDays(start, col*7+row), h = byDay[k]||0, l = h===0?'':h<1?'l1':h<2?'l2':h<4?'l3':'l4'; cells += `<div class="hc ${l}${k>today()?' fut':''}" title="${fmtDY(k)}${h?' · '+hLabel(h):''}"></div>`; }
+  $('heat').innerHTML = cells;
+  const regs = S.regs.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  $('h-body').innerHTML = regs.length ? regs.map(r => { const d = discById(r.disc), q2 = r.ac+r.er, p = q2?Math.round(r.ac/q2*100):null; return `<tr><td class="small" style="white-space:nowrap">${fmtDY(r.date)}</td><td>${d?`<span class="row" style="gap:6px"><i class="dot" style="background:${corOf(d.id)}"></i>${esc(d.nome)}</span>`:'—'}</td><td class="small muted">${r.tid?esc(topicById(r.tid)?.nome||''):'—'}</td><td><span class="tag">${esc(r.tipo)}</span></td><td style="font-weight:700">${r.h?hLabel(r.h):'—'}</td><td style="color:var(--ok);font-weight:700">${r.ac||'—'}</td><td style="color:var(--bad);font-weight:700">${r.er||'—'}</td><td><span class="pill ${pctClass(p,q2)}">${p===null?'—':p+'%'}</span></td><td class="small muted" title="${esc(r.obs)}">${esc((r.obs||'').slice(0,40))||'—'}</td><td><button class="del" onclick="delReg('${r.id}')" title="Remover">🗑</button></td></tr>`; }).join('') : '<tr><td colspan="10" class="empty">Nenhum registro ainda. Use “Estudar agora”.</td></tr>';
+}
+function delReg(id){ confirmBox('Remover registro?', 'O tempo sai do histórico. Acertos e erros já somados ao edital continuam lá (ajuste na aba Edital, se quiser).', () => { S.regs = S.regs.filter(r => r.id !== id); save(); renderAll(); }); }
+
+// ── Perfil ──────────────────────────────────────────────────────
+function renderPerfil(){
+  const p = S.profile, sit = {aberto:'Edital aberto',previsto:'Edital previsto',sem:'Sem previsão'}[p.situacao];
+  const lv = {1:'fraco',2:'médio',3:'forte'}, pw = {1:'baixa',2:'normal',3:'alta'};
+  $('perfil-resumo').innerHTML = `<div class="lbl">Seu perfil</div>
+    <div class="f-row" style="font-size:13px;line-height:1.6">
+      <div><span class="muted">Situação</span><br><b>${sit}</b>${p.situacao==='aberto'?' · prova '+fmtDY(p.dataProva):p.dataAlvo?' · previsão '+fmtDY(p.dataAlvo):''}</div>
+      <div><span class="muted">Plano</span><br><b>${S.plan.weeks.length} semanas</b> · ${fmtDY(S.plan.start)} a ${fmtDY(S.plan.end)}</div>
+      <div><span class="muted">Rotina</span><br><b>${hLabel([0,1,2,3,4,5,6].reduce((a,d)=>a+(+p.horas[d]||0),0))}/semana</b> · ritmo ${p.ritmo}</div>
+      <div><span class="muted">Estilo</span><br><b>${({teoria:'Teoria primeiro',equilibrado:'Equilibrado',questoes:'Muitas questões'})[p.foco]}</b> · ${({iniciante:'primeiro concurso',intermediario:'já estudou',avancado:'experiente'})[p.experiencia]}</div>
+    </div>
+    <div class="lbl" style="margin-top:16px">Disciplinas</div>
+    <div class="small" style="display:flex;flex-wrap:wrap;gap:6px">${EDITAL.map(d=>`<span class="tag" style="padding:4px 9px"><i class="dot" style="background:${corOf(d.id)};width:7px;height:7px"></i> ${esc(d.nome)} · ${lv[p.niveis[d.id]]} · ${pw[p.pesos[d.id]]}</span>`).join('')}</div>`;
+  $('ed-meta').textContent = `${EDITAL_META.concurso} · versão ${EDITAL_META.versao} de ${fmtDY(EDITAL_META.geradoEm)}`;
+}
+
+// ── Navegação e diálogos ────────────────────────────────────────
+const TITLES = { painel:'Painel', semanas:'Plano semanal', edital:'Edital verticalizado', estudar:'Estudar agora', revisoes:'Revisões', historico:'Histórico e constância', perfil:'Meu perfil' };
+function goTab(t){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'page-'+t));
+  document.querySelectorAll('.nav-i').forEach(n => n.classList.toggle('on', n.dataset.tab === t));
+  $('page-title').textContent = TITLES[t]; toggleSide(false); window.scrollTo(0,0);
+}
+function toggleSide(force){ const o = typeof force==='boolean' ? force : !$('side').classList.contains('open'); $('side').classList.toggle('open', o); $('backdrop').classList.toggle('open', o); }
+function confirmBox(title, body, ok){ $('m-title').textContent = title; $('m-body').textContent = body; $('m-ok').onclick = () => { closeModal(); ok(); }; $('modal').classList.add('on'); }
+function closeModal(){ $('modal').classList.remove('on'); }
+document.querySelectorAll('.nav-i').forEach(b => b.onclick = () => goTab(b.dataset.tab));
+document.querySelectorAll('#ed-filters .chip').forEach(c => c.onclick = () => { edFilter = c.dataset.f; document.querySelectorAll('#ed-filters .chip').forEach(x=>x.classList.toggle('on', x===c)); if(edFilter==='semana') allDiscs(true); renderEdital(); });
+document.querySelectorAll('#rv-filters .chip').forEach(c => c.onclick = () => { rvFilter = c.dataset.f; renderRevisoes(); });
+document.addEventListener('visibilitychange', () => { if(document.hidden){ crPersist(); saveNow(false); } });
+
+// ── Início ──────────────────────────────────────────────────────
+load();
+renderSide();
+crRestore();
+if(!S.profile || !S.plan) openOB(); else renderAll();
+</script>
+</body>
+</html>

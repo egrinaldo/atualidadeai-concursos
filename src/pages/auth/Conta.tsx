@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert } from '@/components/forms/Alert'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { DocumentsPanel } from '@/components/account/DocumentsPanel'
+import { EditalPanel } from '@/components/account/EditalPanel'
 import { PrivacyPanel } from '@/components/account/PrivacyPanel'
 import { SubscriptionPanel } from '@/components/billing/SubscriptionPanel'
 import { Button, Icon } from '@/components/ui'
@@ -76,6 +77,8 @@ export function Conta() {
         <SubscriptionPanel accountEmail={session.user.email ?? ''} />
 
         <DocumentsPanel />
+
+        <EditalPanel />
 
         <section aria-labelledby="dados-title">
           <h2 id="dados-title" className="text-base font-semibold">
