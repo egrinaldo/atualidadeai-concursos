@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { EditalPanel } from '@/components/account/EditalPanel'
 import { Alert } from '@/components/forms/Alert'
 import { Badge, Button, Container, Icon, Logo } from '@/components/ui'
 import { useSession } from '@/hooks/useSession'
@@ -23,7 +24,7 @@ import { MfaGate } from './Mfa'
 import { TikTokTab } from './TikTok'
 import { inputClass, Kpi, Modal, Panel, RevenueChart, StatusBadge, Table, td } from './parts'
 
-type Tab = 'geral' | 'assinantes' | 'pagamentos' | 'leads' | 'editorial' | 'fontes' | 'robo' | 'tiktok'
+type Tab = 'geral' | 'assinantes' | 'pagamentos' | 'leads' | 'editorial' | 'fontes' | 'robo' | 'tiktok' | 'edital'
 const tabs: { id: Tab; label: string }[] = [
   { id: 'geral', label: 'Visão geral' },
   { id: 'assinantes', label: 'Assinantes' },
@@ -33,6 +34,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'fontes', label: 'Fontes' },
   { id: 'robo', label: 'Robô' },
   { id: 'tiktok', label: 'TikTok' },
+  { id: 'edital', label: 'Edital verticalizado' },
 ]
 
 function initialTab(): Tab {
@@ -147,6 +149,11 @@ export function Admin() {
           {tab === 'fontes' && <SourcesTab />}
           {tab === 'robo' && <RobotTab />}
           {tab === 'tiktok' && <TikTokTab />}
+          {tab === 'edital' && (
+            <Panel className="max-w-3xl">
+              <EditalPanel />
+            </Panel>
+          )}
         </Container>
       </main>
     </div>
