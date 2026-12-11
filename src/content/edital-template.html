@@ -872,6 +872,7 @@ function autoWeeks(p){
   return Math.min(104, Math.max(4, conteudo + reta + parcial));
 }
 function semDataDeProva(p){ return p.situacao === 'sem' || (p.situacao === 'previsto' && !p.dataAlvo); }
+const ENGINE = 3;   // versão do motor de planejamento: planos salvos por versões antigas são refeitos
 function buildPlan(p){
   completaPerfil(p);
   const start = mondayOf(p.inicio);
@@ -1026,7 +1027,7 @@ function buildPlan(p){
     ? `As disciplinas seguem a ordem que você escolheu (${['inicio','meio','fim'].map(k => { const n = EDITAL.filter(d => (p.posicao||{})[d.id] === k).length; return n ? `${n} ${({inicio:'primeiro',meio:'no meio',fim:'no final'})[k]}` : ''; }).filter(Boolean).join(', ')}), sem deixar de misturar disciplinas a cada semana.`
     : 'O AtualidadeAI montou a sequência: o conteúdo foi espalhado por todas as semanas, na proporção das horas de cada uma, e todas as disciplinas avançam juntas no mesmo ritmo.';
   const how = `${modoTxt} Você tem ${hLabel(semanal)} por semana. Em cada dia de estudo ficam reservados ${+m.rev||0} min para revisões (1, 7 e 30 dias depois de cada assunto concluído), ${+m.qrev||0} min para questões de revisão e ${+m.qdia||0} min para questões das disciplinas do dia; o restante, ${hLabel(novoSemana(p))} por semana, é para assuntos novos. ${ordemTxt} Cada assunto recebeu de 45 min a ${hLabel(Math.max(...pend.map(t=>t.hp),0))}, conforme seu nível, a importância da disciplina e sua experiência, dividido em ${({teoria:'70% teoria e 30% questões',equilibrado:'metade teoria e metade questões',questoes:'30% teoria e 70% questões'})[p.foco]}.`;
-  return { createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
+  return { engine:ENGINE, createdAt:new Date().toISOString(), start, end, mode, weeks, stats:{ assuntos:pend.length, necessario, capacidade, semanal, cobertura }, alert, how, done:{} };
 }
 function distributeDays(p, end, wk){
   // Regra: todo dia com tempo de estudo recebe disciplina. Os assuntos são "despejados" em ordem pelos
@@ -1351,12 +1352,21 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ crPer
 load();
 renderSide();
 crRestore();
-if((!S.profile || !S.plan) && EDITAL_META.perfil && perfilDoSiteValido(EDITAL_META.perfil)){
-  // O aluno respondeu o questionário no site: o plano já abre pronto (dá para refazer em Meu perfil)
+// 1) Arquivo recém-baixado com respostas novas do questionário do site: aplica (o progresso é mantido)
+// 2) Plano salvo por uma versão antiga do arquivo: refaz a partir de hoje com o mesmo perfil
+const perfilNovo = EDITAL_META.perfil && EDITAL_META.perfilId && S.perfilId !== EDITAL_META.perfilId && perfilDoSiteValido(EDITAL_META.perfil);
+if(perfilNovo){
+  const tinha = !!S.plan;
   S.profile = completaPerfil(JSON.parse(JSON.stringify(EDITAL_META.perfil)));
   if(!S.profile.inicio || S.profile.inicio < today()) S.profile.inicio = today();
-  S.plan = buildPlan(S.profile); saveNow(false); renderAll(); goTab('painel');
-  toast('✨ Seu plano está pronto!');
+  S.plan = buildPlan(S.profile); S.perfilId = EDITAL_META.perfilId;
+  saveNow(false); renderAll(); goTab('painel');
+  toast(tinha ? '🔄 Plano refeito com as suas novas respostas' : '✨ Seu plano está pronto!');
+} else if(S.profile && S.plan && S.plan.engine !== ENGINE){
+  completaPerfil(S.profile);
+  if(!S.profile.inicio || S.profile.inicio < today()) S.profile.inicio = today();
+  S.plan = buildPlan(S.profile); saveNow(false); renderAll();
+  toast('🔄 Plano atualizado para a nova versão (seu progresso foi mantido)');
 } else if(!S.profile || !S.plan) openOB(); else renderAll();
 </script>
 </body>
