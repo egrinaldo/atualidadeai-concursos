@@ -33,6 +33,8 @@ export function SubscriptionPanel({ accountEmail }: { accountEmail: string }) {
   const [confirmCancel, setConfirmCancel] = useState(false)
   const [payerEmail, setPayerEmail] = useState(accountEmail)
   const [payerError, setPayerError] = useState<string>()
+  // O e-mail do cadastro é usado por padrão; o campo só aparece se o Mercado Pago da pessoa for outro
+  const [outroEmail, setOutroEmail] = useState(false)
 
   async function refresh(withSync: boolean) {
     if (withSync) await syncSubscription()
@@ -51,7 +53,10 @@ export function SubscriptionPanel({ accountEmail }: { accountEmail: string }) {
   async function subscribe() {
     const err = validateEmail(payerEmail)
     setPayerError(err ?? undefined)
-    if (err) return
+    if (err) {
+      setOutroEmail(true)
+      return
+    }
     setBusy('checkout')
     setMessage(null)
     const r = await startCheckout(payerEmail)
@@ -178,19 +183,42 @@ export function SubscriptionPanel({ accountEmail }: { accountEmail: string }) {
           <p className="text-sm text-slate-400">
             Assine por <strong className="text-white">{offerLabel()}</strong> para receber os materiais diários, semanais e mensais.
           </p>
-          <div className="mt-4">
-            <TextField
-              label="E-mail da sua conta Mercado Pago"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              value={payerEmail}
-              onChange={(e) => setPayerEmail(e.target.value)}
-              error={payerError}
-              hint="Use o mesmo e-mail com que você entra no Mercado Pago — o pagamento só é aceito por essa conta."
-            />
-          </div>
+          <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-xs leading-relaxed text-slate-400">
+            Os informativos chegam no e-mail do seu cadastro: <b className="break-all text-slate-200">{accountEmail}</b>.
+          </p>
+          {!outroEmail ? (
+            <p className="mt-3 text-sm text-slate-400">
+              O pagamento será feito no Mercado Pago com esse mesmo e-mail.{' '}
+              <button type="button" onClick={() => setOutroEmail(true)} className="font-semibold text-brand-300 underline underline-offset-2 hover:text-white">
+                Meu Mercado Pago usa outro e-mail
+              </button>
+            </p>
+          ) : (
+            <div className="mt-4">
+              <TextField
+                label="E-mail da sua conta Mercado Pago"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                value={payerEmail}
+                onChange={(e) => setPayerEmail(e.target.value)}
+                error={payerError}
+                hint="Só para o pagamento: use o e-mail com que você entra no Mercado Pago. Os informativos continuam indo para o e-mail do cadastro."
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setOutroEmail(false)
+                  setPayerEmail(accountEmail)
+                  setPayerError(undefined)
+                }}
+                className="mt-1.5 text-xs text-slate-500 hover:text-slate-300"
+              >
+                Usar o e-mail do cadastro
+              </button>
+            </div>
+          )}
           <Button className="mt-4 w-full" size="lg" onClick={subscribe} disabled={busy === 'checkout'} aria-busy={busy === 'checkout'}>
             {busy === 'checkout' ? 'Abrindo o Mercado Pago…' : sub ? 'Assinar novamente' : 'Assinar agora'}
             {busy !== 'checkout' && <Icon name="arrowRight" className="size-4.5" />}

@@ -116,6 +116,8 @@ export function EditalPanel() {
       </div>
       {error && <Alert tone="error">{error}</Alert>}
 
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+      <div>
       {quota && !quota.canCreate ? (
         <div className="rounded-2xl border border-brand-400/30 bg-brand-500/10 p-4 text-sm text-brand-200">
           Você já usou o seu edital gratuito. Com a assinatura, você gera editais verticalizados para quantos concursos quiser.{' '}
@@ -147,6 +149,9 @@ export function EditalPanel() {
         </form>
       )}
 
+      </div>
+      <div className="space-y-2">
+        <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">Seus editais</p>
       {!plans && !error && (
         <p className="text-sm text-slate-400" role="status">
           Carregando…
@@ -192,6 +197,9 @@ export function EditalPanel() {
           ))}
         </ul>
       )}
+        {plans && !plans.length && <p className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-slate-500">Seus editais aparecem aqui depois do envio.</p>}
+      </div>
+      </div>
     </section>
   )
 }
