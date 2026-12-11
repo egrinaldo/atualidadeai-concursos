@@ -16,6 +16,8 @@ export type StudyProfile = {
   semanas: string
   horas: Record<number, number>
   rotinaMin: { rev: number; qrev: number; qdia: number }
+  /** dentro: revisões e questões saem das horas informadas; extra: tempo a mais além delas */
+  rotinaModo: 'dentro' | 'extra'
   experiencia: 'iniciante' | 'intermediario' | 'avancado'
   foco: 'teoria' | 'equilibrado' | 'questoes'
   ritmo: 'normal'
