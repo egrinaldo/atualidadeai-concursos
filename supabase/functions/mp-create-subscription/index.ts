@@ -64,7 +64,6 @@ Deno.serve(async (req) => {
     // (preço garantido enquanto mantiver a assinatura); fora do período, o preço normal do plano
     const promo = introActive(plan)
     const amount = firstChargeAmount(plan)
-    const brl = (v: number) => 'R$ ' + v.toFixed(2).replace('.', ',')
 
     // Reaproveita um link de pagamento recente para não criar assinaturas duplicadas (só se o valor ainda for o mesmo)
     const recent = subs?.find(
@@ -99,9 +98,8 @@ Deno.serve(async (req) => {
 
     const preapproval = await MercadoPago.createPreapproval(
       {
-        reason: promo
-          ? `${plan.name} — AtualidadeAI Concursos (${plan.intro_label ?? 'promoção'}: ${brl(amount)}/mês garantido)`
-          : `${plan.name} — AtualidadeAI Concursos`,
+        // O Mercado Pago recusa descrições com mais de 60 caracteres
+        reason: subscriptionReason(plan.name, promo ? amount : null),
         external_reference: sub.id,
         payer_email: payerEmail,
         auto_recurring: {
@@ -143,3 +141,11 @@ Deno.serve(async (req) => {
     return json({ error: 'Não foi possível iniciar o pagamento. Tente novamente em instantes.' }, status)
   }
 })
+
+const brl = (v: number) => 'R$ ' + v.toFixed(2).replace('.', ',')
+
+/** Descrição que o assinante vê no checkout e nas notificações do Mercado Pago (máx. 60 caracteres). */
+function subscriptionReason(planName: string, promoAmount: number | null): string {
+  const r = promoAmount != null ? `AtualidadeAI Concursos · ${brl(promoAmount)}/mês garantido` : `AtualidadeAI Concursos · ${planName}`
+  return r.length <= 60 ? r : r.slice(0, 59).trimEnd() + '…'
+}
