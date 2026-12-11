@@ -41,3 +41,7 @@ verify_jwt = true
 # TikTok (painel administrativo): administrador + MFA verificados dentro da função
 [functions.tiktok]
 verify_jwt = true
+
+# Edital verticalizado (usuário logado; cota conferida dentro da função)
+[functions.edital]
+verify_jwt = true

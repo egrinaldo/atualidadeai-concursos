@@ -1,0 +1,56 @@
+import { call } from '@/lib/billing'
+import { buildStudyHtml, studyFileName } from '@/lib/editalFile'
+import { getSupabase } from '@/lib/supabase'
+
+/** Edital verticalizado: envio do PDF (Edge Function "edital") e geração do arquivo local de estudos. */
+
+export type EditalQuota = { subscriber: boolean; used: number; limit: number | null; remaining: number | null; canCreate: boolean }
+export type EditalPlan = {
+  id: string
+  status: 'uploading' | 'queued' | 'processing' | 'ready' | 'failed'
+  cargo: string
+  file_name: string | null
+  error: string | null
+  created_at: string
+  updated_at: string
+  summary: { concurso: string | null; banca: string | null; disciplinas: number; assuntos: number } | null
+}
+export type { EditalResult } from '@/lib/editalFile'
+import type { EditalResult } from '@/lib/editalFile'
+
+export const MAX_PDF_MB = 20
+
+export const editalApi = {
+  status: () => call<{ quota: EditalQuota; plans: EditalPlan[] }>('edital', { action: 'status' }),
+  get: (id: string) => call<{ id: string; cargo: string; created_at: string; result: EditalResult }>('edital', { action: 'get', id }),
+  remove: (id: string) => call<{ ok: true }>('edital', { action: 'delete', id }),
+  submit: (id: string) => call<{ ok: true; status: string }>('edital', { action: 'submit', id }),
+}
+
+/** Reserva, envia o PDF direto para o armazenamento (URL assinada) e coloca na fila. */
+export async function sendEdital(cargo: string, file: File): Promise<{ ok: true; id: string } | { ok: false; message: string; code?: string }> {
+  const c = await call<{ id: string; path: string; token: string }>('edital', { action: 'create', cargo, file_name: file.name, file_size: file.size })
+  if (!c.ok) return { ok: false, message: c.message }
+  const { error } = await getSupabase().storage.from('editais').uploadToSignedUrl(c.data.path, c.data.token, file, { contentType: 'application/pdf' })
+  if (error) return { ok: false, message: 'O envio do PDF falhou. Verifique sua internet e tente de novo.' }
+  const s = await editalApi.submit(c.data.id)
+  if (!s.ok) return { ok: false, message: s.message }
+  return { ok: true, id: c.data.id }
+}
+
+/** Baixa o arquivo pronto (gerado no navegador; o modelo é carregado só neste momento). */
+export async function downloadStudyFile(id: string): Promise<string | null> {
+  const r = await editalApi.get(id)
+  if (!r.ok) return r.message
+  const { default: template } = await import('@/content/edital-template.html?raw')
+  const html = buildStudyHtml(template, r.data, r.data.result)
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = studyFileName(r.data.result)
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return null
+}
