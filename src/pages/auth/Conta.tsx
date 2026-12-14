@@ -178,7 +178,7 @@ export function Conta() {
                   <p className="text-xs font-bold tracking-wide text-signal-300 uppercase">Acesso completo</p>
                   <h2 className="font-display text-lg font-bold text-white">Libere todo o AtualidadeAI Concursos</h2>
                   <ul className="space-y-2 text-sm text-slate-300">
-                    {['Informativo diário de atualidades do seu estado', 'Questões comentadas e compilados semanais e mensais', 'Editais verticalizados ilimitados'].map((t) => (
+                    {['Informativo diário de atualidades do seu estado, do Brasil e do mundo', 'Questões comentadas e compilados semanais e mensais', 'Editais verticalizados ilimitados'].map((t) => (
                       <li key={t} className="flex gap-2">
                         <Icon name="check" className="mt-0.5 size-4 shrink-0 text-success-400" />
                         {t}
@@ -211,7 +211,7 @@ export function Conta() {
                   {!assinante && (
                     <div>
                       <h2 className="font-display text-lg font-bold text-white">Acesso completo ao AtualidadeAI Concursos</h2>
-                      <p className="mt-1 text-sm text-slate-400">Assine para receber todos os dias o informativo de atualidades do seu estado, com questões comentadas, e gerar editais verticalizados ilimitados.</p>
+                      <p className="mt-1 text-sm text-slate-400">Assine para receber todos os dias o informativo com as atualidades do seu estado, do Brasil e do mundo, com questões comentadas, e gerar editais verticalizados ilimitados.</p>
                     </div>
                   )}
                   <SubscriptionPanel accountEmail={session.user.email ?? ''} />
