@@ -1,7 +1,7 @@
 import { Button, Container, Icon, Reveal, type IconName } from '@/components/ui'
 
 const passos: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'fileText', title: 'Envie o PDF do edital', text: 'Informe o cargo que você vai prestar. O PDF é apagado assim que a leitura termina.' },
+  { icon: 'fileText', title: 'Envie o PDF do edital', text: 'Informe o cargo que você vai prestar.' },
   { icon: 'sparkles', title: 'A IA verticaliza o conteúdo', text: 'Todas as disciplinas e assuntos do seu cargo, organizados e conferidos com o texto do edital.' },
   { icon: 'calendar', title: 'Conte como é a sua rotina', text: 'Horas por dia, tempo para revisão e questões, seu nível e a ordem das disciplinas.' },
   { icon: 'check', title: 'Baixe seu plano de estudos', text: 'Plano semanal até a prova, com revisões em 1, 7 e 30 dias e acompanhamento do progresso.' },
