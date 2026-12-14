@@ -6,7 +6,7 @@ import { PdfMock } from './PdfMock'
 export function Hero() {
   return (
     <section
-      className="relative overflow-hidden pt-28 pb-48 sm:pt-36 sm:pb-[calc(min(1280px,100vw)/2.54-190px)] lg:pt-44"
+      className="relative overflow-hidden pt-28 pb-48 sm:pt-36 sm:pb-[calc(min(1280px,100vw)/2.54-90px)] lg:pt-44"
       aria-labelledby="hero-title"
     >
       {/* Ambientação: grade técnica + brilho, inspirada nas referências */}
@@ -68,7 +68,7 @@ export function Hero() {
 
       {/* Faixa de destaques do produto, sobre o mapa-múndi em relevo */}
       <div className="relative mt-20 lg:mt-24">
-        <WorldRelief className="absolute top-[110px] left-[-34vw] aspect-[2.54/1] w-[200vw] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_78%)] sm:top-[-130px] sm:left-1/2 sm:w-[min(1280px,100%)] sm:-translate-x-1/2" />
+        <WorldRelief className="absolute top-[110px] left-[-34vw] aspect-[2.54/1] w-[200vw] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_78%)] sm:top-[-30px] sm:left-1/2 sm:w-[min(1280px,100%)] sm:-translate-x-1/2" />
         <Container className="relative">
           <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/8 bg-white/8 sm:grid-cols-3">
             {highlights.map((item) => (
