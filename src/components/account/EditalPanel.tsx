@@ -140,7 +140,7 @@ export function EditalPanel() {
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
               className="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-sm file:text-white"
             />
-            <p className="mt-1.5 text-xs text-slate-500">Até {MAX_PDF_MB} MB. O PDF é apagado assim que a leitura termina.</p>
+            <p className="mt-1.5 text-xs text-slate-500">Até {MAX_PDF_MB} MB.</p>
           </div>
           <Button type="submit" className="w-full" disabled={sending || !quota}>
             {sending ? 'Enviando…' : 'Gerar meu edital verticalizado'}
