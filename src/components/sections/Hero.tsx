@@ -1,4 +1,4 @@
-import { Button, Container, Icon } from '@/components/ui'
+import { Button, Container, Icon, GridBackground } from '@/components/ui'
 import { hero, highlights } from '@/content/landing'
 import { offerLabel, promoActive } from '@/content/plans'
 import { PdfMock } from './PdfMock'
@@ -7,7 +7,7 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pt-44 lg:pb-24" aria-labelledby="hero-title">
       {/* Ambientação: grade técnica + brilho, inspirada nas referências */}
-      <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      <GridBackground className="[mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
       <div className="bg-radial-glow pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute top-40 -right-40 size-[32rem] rounded-full bg-brand-600/20 blur-3xl" />
 

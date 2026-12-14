@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
-import { Container, Logo } from '@/components/ui'
+import { Container, Logo, GridBackground } from '@/components/ui'
 import { cn } from '@/utils/cn'
 
 type AuthLayoutProps = {
@@ -19,7 +19,7 @@ export function AuthLayout({ title, subtitle, aside, children, wide = false }: A
 
   return (
     <div className="relative flex min-h-screen flex-col">
-      <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)]" />
+      <GridBackground className="[mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_70%)]" />
       <div className="bg-radial-glow pointer-events-none absolute inset-0" />
 
       <header className="relative">
