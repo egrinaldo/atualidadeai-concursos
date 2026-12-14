@@ -2,75 +2,107 @@ import { useEffect, useRef } from 'react'
 import { cn } from '@/utils/cn'
 
 /**
- * Mapa-múndi em relevo, no estilo dos mapas "esculpidos": cada país com a sua cor (tirada da bandeira), montanhas
- * com textura e sombras longas projetadas. Desenhado em WebGL a partir de duas imagens:
- *  - public/img/mapa-relevo.webp: vermelho = altura, verde = terra, azul = fronteiras;
- *  - public/img/mapa-paises.webp: a cor de cada país.
- *  (versões "-p" com metade do tamanho para telas estreitas)
- * A animação é o "sol" girando devagar, fazendo as sombras andarem pelo relevo; o mouse também empurra a luz.
+ * Mapa-múndi em relevo "esculpido" (montanhas com textura e sombras projetadas), atrás da faixa de destaques.
+ * Desenhado em WebGL a partir de public/img/mapa-relevo.webp (vermelho = altura, verde = terra; versão "-p" menor
+ * para telas estreitas). As cores formam um degradê de oeste para leste com a paleta do site (ciano → azul da marca →
+ * azul profundo). A luz oscila devagar, fazendo as sombras andarem; pontos de "notícia" pulsam em algumas capitais;
+ * o mapa fica inclinado em 3D e acompanha o mouse.
  *
- * - O mapa ocupa exatamente o elemento (proporção 2,535 : 1, de 84°N a 58°S).
  * - "Reduzir movimento": um quadro parado. Fora da tela: não anima. Sem WebGL: não aparece.
- *
- * Fontes: altitude NASA (domínio público, via three-globe/MIT); países Natural Earth (domínio público, via
- * world-atlas); cores das bandeiras via country-flag-colors (ISC).
+ * - Fontes: altitude NASA (domínio público, via three-globe/MIT); contornos Natural Earth (domínio público, via
+ *   world-atlas).
  */
 export const WORLD_RELIEF_ASPECT = 2048 / 808
+const LAT_TOP = 84
+const LAT_SPAN = 142
+
+// [longitude, latitude, destaque]
+const PLACES: [number, number, number][] = [
+  [-47.9, -15.8, 1], // Brasília
+  [-38.5, -3.7, 0.8], // Fortaleza
+  [-46.6, -23.5, 0.8], // São Paulo
+  [-77.0, 38.9, 0.6], // Washington
+  [4.35, 50.85, 0.6], // Bruxelas
+  [116.4, 39.9, 0.6], // Pequim
+  [77.2, 28.6, 0.5], // Nova Délhi
+  [36.8, -1.3, 0.5], // Nairóbi
+  [139.7, 35.7, 0.5], // Tóquio
+]
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
 const FRAG = `
 precision highp float;
-uniform sampler2D uH, uC;
+uniform sampler2D uH;
 uniform vec2 uRes, uTexel, uMouse;
 uniform float uTime, uK;
-uniform vec3 cSea, cSeaDeep;
+uniform vec3 cA, cB, cC, cSignal;
+uniform vec3 uPlaces[${PLACES.length}];
 
-const float HPX0 = 48.0;     // altura máxima do relevo, em pixels da textura (tela grande)
-const float SUN_ALT = 0.36;  // altura do sol (rad)
+const float HPX0 = 46.0;     // altura máxima do relevo, em pixels da textura (tela grande)
+const float SUN_ALT = 0.5;   // altura do sol (rad)
 
 vec3 tex(vec2 uv){ return texture2D(uH, uv).rgb; }
 
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes;
   uv.y = 1.0 - uv.y;
-
   float HPX = HPX0 * uK;      // em telas pequenas o relevo é suavizado para não virar ruído
+
   vec3 t = tex(uv);
-  float h = t.r, land = t.g;
+  float h = t.r, land = smoothstep(0.15, 0.6, t.g);
 
   // normal (y da textura cresce para baixo)
   float hl = tex(uv - vec2(uTexel.x, 0.0)).r, hr = tex(uv + vec2(uTexel.x, 0.0)).r;
   float hu = tex(uv - vec2(0.0, uTexel.y)).r, hd = tex(uv + vec2(0.0, uTexel.y)).r;
   vec3 n = normalize(vec3((hl - hr) * HPX * 0.5, (hu - hd) * HPX * 0.5, 1.0));
 
-  // o sol gira devagar (de noroeste para sudoeste e volta); o mouse empurra um pouco
-  float az = 2.55 + sin(uTime * 0.11) * 0.75 + uMouse.x * 0.45;
-  vec2 dir = vec2(cos(az), -sin(az));                 // direção do sol no plano da imagem
+  // luz vinda do alto à esquerda, oscilando devagar; o mouse empurra um pouco
+  float az = 2.35 + sin(uTime * 0.12) * 0.6 + uMouse.x * 0.4;
+  vec2 dir = vec2(cos(az), -sin(az));
   vec3 L = normalize(vec3(dir * cos(SUN_ALT), sin(SUN_ALT) + uMouse.y * 0.08));
 
-  // sombra projetada: anda em direção ao sol procurando relevo mais alto que o raio
+  // sombra projetada
   float h0 = h * HPX;
   float tanA = tan(SUN_ALT);
   float occ = 0.0;
-  for (int i = 1; i <= 26; i++) {
-    float d = float(i) * 2.6;
+  for (int i = 1; i <= 24; i++) {
+    float d = float(i) * 2.4;
     float hs = tex(uv + dir * uTexel * d).r * HPX;
     occ = max(occ, clamp((hs - (h0 + d * tanA)) / 3.0, 0.0, 1.0));
   }
-  float lit = 1.0 - occ * 0.8;
-
+  float lit = 1.0 - occ * 0.85;
   float diff = max(dot(n, L), 0.0);
-  vec3 base = texture2D(uC, uv).rgb;
-  base = mix(vec3(dot(base, vec3(0.3, 0.59, 0.11))), base, 0.85);      // um pouco menos saturado
-  vec3 landCol = base * (0.28 + 0.95 * diff * lit);
-  landCol = mix(landCol, vec3(1.0), smoothstep(0.45, 0.95, h) * 0.35 * diff); // picos mais claros
-  landCol *= 1.0 - t.b * 0.35;                                                  // fronteiras
 
-  // mar: superfície lisa, recebe a sombra dos continentes
-  vec3 sea = mix(cSea, cSeaDeep, 1.0 - lit);
-  vec3 col = mix(sea, landCol, smoothstep(0.15, 0.6, land));
-  gl_FragColor = vec4(col, 1.0);
+  // degradê de oeste para leste com as cores do site
+  float x = uv.x;
+  vec3 grad = x < 0.47 ? mix(cA, cB, smoothstep(0.22, 0.47, x)) : mix(cB, cC, smoothstep(0.5, 0.85, x));
+  // relevo: fundo das reentrâncias bem escuro, topos claros
+  vec3 landCol = grad * (0.18 + 1.05 * diff * lit);
+  landCol += vec3(1.0) * pow(diff, 6.0) * lit * 0.18;
+
+  // sombra que o continente projeta no fundo
+  float sh = (1.0 - lit) * (1.0 - land);
+
+  vec3 col = landCol;
+  float alpha = land;
+  col *= land;
+  alpha = max(alpha, sh * 0.6);
+
+  // pontos de notícia pulsando
+  for (int i = 0; i < ${PLACES.length}; i++) {
+    vec3 pl = uPlaces[i];
+    vec2 d = (uv - pl.xy) * vec2(uRes.x / uRes.y, 1.0);
+    float r = length(d);
+    float ph = fract(uTime * 0.45 + float(i) * 0.37);
+    float ring = smoothstep(0.006, 0.0, abs(r - ph * 0.05)) * (1.0 - ph);
+    float core = smoothstep(0.0055, 0.0015, r);
+    float glow = exp(-r * 140.0) * 0.6;
+    float k = pl.z;
+    col += cSignal * (ring * 0.9 + glow) * k + vec3(1.0) * core * k;
+    alpha = max(alpha, clamp((ring * 0.9 + glow + core) * k, 0.0, 1.0));
+  }
+  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
 }`
 
 type Props = { className?: string }
@@ -84,7 +116,7 @@ export function WorldRelief({ className }: Props) {
     const cv = canvasRef.current
     if (!wrap || !cv) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const gl = cv.getContext('webgl', { antialias: false, alpha: false })
+    const gl = cv.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: false })
     if (!gl) {
       wrap.style.display = 'none'
       return
@@ -129,10 +161,17 @@ export function WorldRelief({ className }: Props) {
     const uRes = U('uRes')
     const uTime = U('uTime')
     const uMouse = U('uMouse')
-    gl.uniform3fv(U('cSea'), rgb('--color-navy-800', [0.07, 0.1, 0.26]))
-    gl.uniform3fv(U('cSeaDeep'), rgb('--color-navy-950', [0.03, 0.04, 0.12]))
+    gl.uniform3fv(U('cA'), rgb('--color-signal-400', [0.22, 0.88, 1]))
+    gl.uniform3fv(U('cB'), rgb('--color-brand-500', [0.2, 0.4, 1]))
+    gl.uniform3fv(U('cC'), rgb('--color-brand-700', [0.11, 0.24, 0.72]))
+    gl.uniform3fv(U('cSignal'), rgb('--color-signal-400', [0.22, 0.88, 1]))
+    gl.uniform3fv(
+      U('uPlaces'),
+      new Float32Array(PLACES.flatMap(([lon, lat, k]) => [(lon + 180) / 360, (LAT_TOP - lat) / LAT_SPAN, k])),
+    )
     gl.uniform1i(U('uH'), 0)
-    gl.uniform1i(U('uC'), 1)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 
     let raf = 0
     let texW = 2048
@@ -147,7 +186,11 @@ export function WorldRelief({ className }: Props) {
       mouse.y += (mouse.ty - mouse.y) * 0.05
       gl.uniform1f(uTime, reduce ? 0 : (now - t0) / 1000)
       gl.uniform2f(uMouse, mouse.x, mouse.y)
+      gl.clearColor(0, 0, 0, 0)
+      gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      if (!reduce)
+        wrap.style.transform = `perspective(1400px) rotateX(${14 - mouse.y * 4}deg) rotateY(${mouse.x * 5}deg)`
     }
     const frame = (now: number) => {
       draw(now)
@@ -189,10 +232,7 @@ export function WorldRelief({ className }: Props) {
       try {
         // telas estreitas recebem a versão menor (fica mais nítida e baixa menos)
         const sfx = cv.clientWidth * Math.min(window.devicePixelRatio || 1, 1.5) < 700 ? '-p' : ''
-        const [h] = await Promise.all([
-          loadTex(0, `/img/mapa-relevo${sfx}.webp`),
-          loadTex(1, `/img/mapa-paises${sfx}.webp`),
-        ])
+        const h = await loadTex(0, `/img/mapa-relevo${sfx}.webp`)
         if (disposed) return
         gl.uniform2f(U('uTexel'), 1 / h.width, 1 / h.height)
         texW = h.width
@@ -240,7 +280,8 @@ export function WorldRelief({ className }: Props) {
     <div
       ref={wrapRef}
       aria-hidden
-      className={cn('pointer-events-none opacity-0 transition-opacity duration-700', className)}
+      className={cn('pointer-events-none opacity-0 transition-opacity duration-1000 will-change-transform', className)}
+      style={{ transform: 'perspective(1400px) rotateX(14deg)' }}
     >
       <canvas ref={canvasRef} className="block size-full" />
     </div>

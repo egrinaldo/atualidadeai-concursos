@@ -5,7 +5,10 @@ import { PdfMock } from './PdfMock'
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pt-44 lg:pb-24" aria-labelledby="hero-title">
+    <section
+      className="relative overflow-hidden pt-28 pb-40 sm:pt-36 sm:pb-64 lg:pt-44 lg:pb-80"
+      aria-labelledby="hero-title"
+    >
       {/* Ambientação: grade técnica + brilho, inspirada nas referências */}
       <GridBackground className="[mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
       <div className="bg-radial-glow pointer-events-none absolute inset-0" />
@@ -63,12 +66,13 @@ export function Hero() {
         </div>
       </Container>
 
-      {/* Faixa de destaques do produto */}
-      <Container className="relative mt-20 lg:mt-24">
-        <div className="overflow-hidden rounded-2xl border border-white/8 bg-navy-800">
-          <ul className="grid gap-px border-b border-white/8 bg-white/8 sm:grid-cols-3">
+      {/* Faixa de destaques do produto, sobre o mapa-múndi em relevo */}
+      <div className="relative mt-20 lg:mt-24">
+        <WorldRelief className="absolute top-[110px] left-[-34vw] aspect-[2.54/1] w-[200vw] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_78%)] sm:top-[-130px] sm:left-1/2 sm:w-[max(1280px,100%)] sm:-translate-x-1/2" />
+        <Container className="relative">
+          <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/8 bg-white/8 sm:grid-cols-3">
             {highlights.map((item) => (
-              <li key={item.label} className="flex items-center gap-4 bg-navy-950/90 p-5 sm:p-6">
+              <li key={item.label} className="flex items-center gap-4 bg-navy-950/70 p-5 backdrop-blur-[2px] sm:p-6">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500/30 to-brand-500/5 text-brand-300 ring-1 ring-brand-400/25">
                   <Icon name={item.icon} className="size-6" />
                 </span>
@@ -79,10 +83,8 @@ export function Hero() {
               </li>
             ))}
           </ul>
-          {/* Mapa-múndi em relevo animado, contido na faixa */}
-          <WorldRelief className="aspect-[2048/808] w-full" />
-        </div>
-      </Container>
+        </Container>
+      </div>
     </section>
   )
 }
