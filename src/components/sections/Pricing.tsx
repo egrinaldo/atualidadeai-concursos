@@ -1,4 +1,4 @@
-import { Badge, Button, Container, Icon, Reveal, SectionHeading } from '@/components/ui'
+import { Badge, Button, Container, Icon, Reveal, SectionHeading, GridBackground } from '@/components/ui'
 import { formatBRL, plan, PLAN_PRICES_ARE_EXAMPLES, planFeatures, promo, promoActive } from '@/content/plans'
 
 /** Seção de preço — plano único de assinatura mensal. */
@@ -31,7 +31,7 @@ export function Pricing() {
 
         <Reveal className="mx-auto mt-12 max-w-4xl">
           <article className="relative grid overflow-hidden rounded-3xl border border-brand-400/50 bg-gradient-to-br from-brand-600/25 via-navy-900 to-navy-900 shadow-glow md:grid-cols-[1fr_1.1fr]">
-            <div className="bg-grid pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_right,black,transparent_60%)]" aria-hidden />
+            <GridBackground className="opacity-40 [mask-image:linear-gradient(to_right,black,transparent_60%)]" />
 
             {/* Preço e ação */}
             <div className="relative flex flex-col justify-center border-b border-white/8 p-8 sm:p-10 md:border-r md:border-b-0">

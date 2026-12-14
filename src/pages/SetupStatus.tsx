@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Badge, Button, Container, Logo } from '@/components/ui'
+import { Badge, Button, Container, Logo, GridBackground } from '@/components/ui'
 import { env, isMercadoPagoConfigured, isSupabaseConfigured } from '@/config/env'
 import { supabase } from '@/lib/supabase'
 import { checkSupabaseConnection, type HealthResult } from '@/lib/supabaseHealth'
@@ -97,7 +97,7 @@ function DatabaseCheck() {
 export function SetupStatus() {
   return (
     <div className="relative min-h-screen">
-      <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
+      <GridBackground className="[mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
       <div className="bg-radial-glow pointer-events-none absolute inset-0" />
 
       <Container as="main" className="relative py-10 sm:py-16">
