@@ -1,11 +1,14 @@
-import { Button, Container, Icon, GridBackground } from '@/components/ui'
+import { Button, Container, Icon, GridBackground, WorldRelief } from '@/components/ui'
 import { hero, highlights } from '@/content/landing'
 import { offerLabel, promoActive } from '@/content/plans'
 import { PdfMock } from './PdfMock'
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pt-44 lg:pb-24" aria-labelledby="hero-title">
+    <section
+      className="relative overflow-hidden pt-28 pb-48 sm:pt-36 sm:pb-[calc(min(1280px,100vw)/2.54-90px)] lg:pt-44"
+      aria-labelledby="hero-title"
+    >
       {/* Ambientação: grade técnica + brilho, inspirada nas referências */}
       <GridBackground className="[mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
       <div className="bg-radial-glow pointer-events-none absolute inset-0" />
@@ -18,7 +21,10 @@ export function Hero() {
             {hero.eyebrow}
           </p>
 
-          <h1 id="hero-title" className="mt-6 text-[2.35rem] leading-[1.08] font-extrabold sm:text-5xl lg:text-[3.6rem]">
+          <h1
+            id="hero-title"
+            className="mt-6 text-[2.35rem] leading-[1.08] font-extrabold sm:text-5xl lg:text-[3.6rem]"
+          >
             {hero.titleStart} <span className="text-signal-400">{hero.titleHighlight}</span>
           </h1>
 
@@ -43,8 +49,14 @@ export function Hero() {
 
         {/* Visual ilustrativo do PDF */}
         <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="absolute inset-x-6 -top-4 h-full rotate-3 rounded-2xl border border-white/5 bg-navy-800/60" aria-hidden />
-          <div className="absolute inset-x-3 -top-2 h-full rotate-[1.5deg] rounded-2xl border border-white/5 bg-navy-800/80" aria-hidden />
+          <div
+            className="absolute inset-x-6 -top-4 h-full rotate-3 rounded-2xl border border-white/5 bg-navy-800/60"
+            aria-hidden
+          />
+          <div
+            className="absolute inset-x-3 -top-2 h-full rotate-[1.5deg] rounded-2xl border border-white/5 bg-navy-800/80"
+            aria-hidden
+          />
           <PdfMock variant="daily" className="relative" />
 
           <div className="absolute -bottom-5 -left-2 hidden items-center gap-2 rounded-xl border border-white/10 bg-navy-900/95 px-3.5 py-2.5 text-xs font-semibold text-slate-200 shadow-card backdrop-blur sm:flex">
@@ -54,22 +66,25 @@ export function Hero() {
         </div>
       </Container>
 
-      {/* Faixa de destaques do produto */}
-      <Container className="relative mt-20 lg:mt-24">
-        <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/8 bg-white/8 sm:grid-cols-3">
-          {highlights.map((item) => (
-            <li key={item.label} className="flex items-center gap-4 bg-navy-950/90 p-5 sm:p-6">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500/30 to-brand-500/5 text-brand-300 ring-1 ring-brand-400/25">
-                <Icon name={item.icon} className="size-6" />
-              </span>
-              <div>
-                <p className="font-display text-xl font-bold text-white">{item.value}</p>
-                <p className="text-sm text-slate-400">{item.label}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Container>
+      {/* Faixa de destaques do produto, sobre o mapa-múndi em relevo */}
+      <div className="relative mt-20 lg:mt-24">
+        <WorldRelief className="absolute top-[110px] left-[-34vw] aspect-[2.54/1] w-[200vw] [mask-image:radial-gradient(ellipse_at_center,black_45%,transparent_78%)] sm:top-[-30px] sm:left-1/2 sm:w-[min(1280px,100%)] sm:-translate-x-1/2" />
+        <Container className="relative">
+          <ul className="grid gap-px overflow-hidden rounded-2xl border border-white/8 bg-white/8 sm:grid-cols-3">
+            {highlights.map((item) => (
+              <li key={item.label} className="flex items-center gap-4 bg-navy-950/70 p-5 backdrop-blur-[2px] sm:p-6">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500/30 to-brand-500/5 text-brand-300 ring-1 ring-brand-400/25">
+                  <Icon name={item.icon} className="size-6" />
+                </span>
+                <div>
+                  <p className="font-display text-xl font-bold text-white">{item.value}</p>
+                  <p className="text-sm text-slate-400">{item.label}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </div>
     </section>
   )
 }
