@@ -17,6 +17,7 @@ export const navLinks = [
   { label: 'Como funciona', href: '#como-funciona' },
   { label: 'Cobertura', href: '#cobertura' },
   { label: 'Materiais', href: '#materiais' },
+  { label: 'Edital grátis', href: '#edital-verticalizado' },
   { label: 'Assinatura', href: '#planos' },
   { label: 'Dúvidas', href: '#duvidas' },
 ] as const

@@ -3,6 +3,7 @@ import { Header } from '@/components/layout/Header'
 import { EditalPromo } from '@/components/promo/EditalPromo'
 import { Benefits } from '@/components/sections/Benefits'
 import { Coverage } from '@/components/sections/Coverage'
+import { EditalSection } from '@/components/sections/EditalSection'
 import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
 import { Hero } from '@/components/sections/Hero'
@@ -25,6 +26,7 @@ export function Home() {
       <Header />
       <main id="conteudo">
         <Hero />
+        <EditalSection />
         <Problems />
         <Benefits />
         <HowItWorks />
