@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
-import { Badge, Button, Container, Icon } from '@/components/ui'
+import { Badge, Button, Container, Icon, GridBackground } from '@/components/ui'
 
 type ComingSoonProps = {
   title: string
@@ -24,7 +24,7 @@ export function ComingSoon({ title, description, stage }: ComingSoonProps) {
     <>
       <Header />
       <main className="relative flex min-h-[80vh] items-center overflow-hidden pt-24">
-        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
+        <GridBackground className="[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]" />
         <Container className="relative py-20 text-center">
           {stage && (
             <Badge tone="warning" className="mx-auto">

@@ -1,4 +1,4 @@
-import { Container, Icon, Reveal, SectionHeading } from '@/components/ui'
+import { Container, Icon, Reveal, SectionHeading, GridBackground } from '@/components/ui'
 import { coverage } from '@/content/landing'
 import { cn } from '@/utils/cn'
 
@@ -11,7 +11,7 @@ const accents = [
 export function Coverage() {
   return (
     <section id="cobertura" className="relative scroll-mt-20 py-20 sm:py-28" aria-labelledby="cobertura-title">
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" />
+      <GridBackground className="opacity-60 [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]" />
       <Container className="relative">
         <SectionHeading
           id="cobertura-title"
