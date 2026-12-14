@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /conta
+Disallow: /admin
+Disallow: /pagamento/
+Disallow: /tiktok
+Disallow: /redefinir-senha
+Disallow: /recuperar-senha
+Disallow: /confirmar-email
+
+Sitemap: https://www.atualidadeaiconcursos.com.br/sitemap.xml
