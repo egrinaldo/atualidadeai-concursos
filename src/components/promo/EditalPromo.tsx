@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { EVENTO_COOKIES_ESCOLHIDOS, getConsentimento } from '@/lib/googleAds'
 import { Button, Icon } from '@/components/ui'
 import { getSession } from '@/lib/auth'
 
@@ -29,15 +30,23 @@ export function EditalPromo() {
     // Não atrapalha quem veio direto para contratar
     if (jaViu() || new URLSearchParams(window.location.search).has('plano')) return
     let vivo = true
-    const t = setTimeout(async () => {
-      const s = await getSession().catch(() => null)
-      if (!vivo) return
-      setLogado(!!s)
-      setOpen(true)
-    }, 1200)
+    let t: ReturnType<typeof setTimeout> | undefined
+    const agendar = (ms: number) => {
+      t = setTimeout(async () => {
+        const s = await getSession().catch(() => null)
+        if (!vivo) return
+        setLogado(!!s)
+        setOpen(true)
+      }, ms)
+    }
+    // Espera o visitante responder o aviso de cookies para não sobrepor os dois
+    const aposCookies = () => agendar(600)
+    if (getConsentimento() !== null) agendar(1200)
+    else window.addEventListener(EVENTO_COOKIES_ESCOLHIDOS, aposCookies, { once: true })
     return () => {
       vivo = false
-      clearTimeout(t)
+      if (t) clearTimeout(t)
+      window.removeEventListener(EVENTO_COOKIES_ESCOLHIDOS, aposCookies)
     }
   }, [])
 

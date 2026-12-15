@@ -1,6 +1,7 @@
 import { Container, Logo } from '@/components/ui'
 import { site } from '@/config/site'
 import { navLinks } from '@/content/landing'
+import { abrirPreferenciasDeCookies } from '@/lib/googleAds'
 
 const legalLinks = [
   { label: 'Termos de Uso', href: '/termos' },
@@ -47,6 +48,11 @@ export function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <button type="button" onClick={abrirPreferenciasDeCookies} className="text-sm text-slate-400 hover:text-white">
+                Cookies
+              </button>
+            </li>
             <li>
               <a href="/entrar" className="text-sm text-slate-400 hover:text-white">
                 Área do assinante
