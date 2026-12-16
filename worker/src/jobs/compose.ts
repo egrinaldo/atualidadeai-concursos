@@ -1,6 +1,6 @@
 import { selectAll } from '../db/paginate.ts'
 import { activeSubscribers } from '../delivery/recipients.ts'
-import { DEFAULT_ITEMS_PER_BLOCK, editionTypesFor, editionWindow, referenceDateFor, selectEditionItems, type EditionCandidate } from '../pdf/edition.ts'
+import { brtDate, DEFAULT_ITEMS_PER_BLOCK, editionTypesFor, editionWindow, referenceDateFor, selectEditionItems, type EditionCandidate } from '../pdf/edition.ts'
 import type { BlockKey, EditionType } from '../pdf/model.ts'
 import { periodStories, planStory, synthesisKindFor } from '../period/plan.ts'
 import { selectStories, type Story } from '../period/stories.ts'
@@ -37,7 +37,7 @@ type Row = {
  * editions + edition_items. Edição já gerada/publicada não é alterada (salvo payload { force: true }).
  * Diária: assuntos analisados da janela, com auditoria não reprovada. Semanal/mensal: histórias montadas a partir
  * das edições anteriores (period/), usando a síntese auditada quando existe ou o texto mais recente da história.
- * Payload opcional: { referenceDate: 'AAAA-MM-DD', types: ['diaria'], force, stage: 'diaria' | 'periodo' }.
+ * Payload opcional: { referenceDate: 'AAAA-MM-DD', types: ['diaria'], force, stage: 'diaria' | 'novos' | 'periodo' | 'refazer' }.
  */
 export async function composeJob(job: { payload: Record<string, unknown> }, ctx: JobContext) {
   const get = await loadSettings(ctx)
@@ -45,14 +45,21 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
   if (!/^\d{4}-\d{2}-\d{2}$/.test(referenceDate)) throw new Error(`data inválida: ${referenceDate}`)
   const due = (Array.isArray(job.payload.types) ? job.payload.types : editionTypesFor(referenceDate)) as EditionType[]
   // Etapas do fluxo das 22h: "diaria" monta a diária; "periodo" monta semanal/mensal depois das sínteses
-  const types = job.payload.stage === 'diaria' || job.payload.stage === 'novos' ? due.filter((t) => t === 'diaria') : job.payload.stage === 'periodo' ? due.filter((t) => t !== 'diaria') : due
+  const types = job.payload.stage === 'diaria' || job.payload.stage === 'novos' || job.payload.stage === 'refazer' ? due.filter((t) => t === 'diaria') : job.payload.stage === 'periodo' ? due.filter((t) => t !== 'diaria') : due
   if (!types.length) return { referenceDate, types, editions: [] }
   const force = job.payload.force === true
   // Estados com edição: os de `pipeline.pilot_states` + o de todo assinante ativo (e administrador). Um estado sem
   // fontes estaduais ainda recebe a edição com Brasil e Mundo — assinante nunca fica sem PDF (falha de 08/11/2026).
   // payload { states: ['SE'] } restringe a montagem (refazer a edição de uma UF sem mexer nas outras)
   const only = Array.isArray(job.payload.states) ? (job.payload.states as string[]) : null
-  const states = (await editionStates(ctx, get<string[]>('pipeline.pilot_states', ['CE']))).filter((s) => !only || only.includes(s))
+  let states = (await editionStates(ctx, get<string[]>('pipeline.pilot_states', ['CE']))).filter((s) => !only || only.includes(s))
+  // "refazer": só as diárias que não saíram (reprovadas ou vazias); as demais nem são consultadas
+  const redo = job.payload.stage === 'refazer'
+  if (redo) {
+    const pending = await pendingDaily(ctx, referenceDate)
+    states = states.filter((s) => pending.includes(s))
+    if (!states.length) return { referenceDate, types, editions: [], noop: true }
+  }
   const cutoff = get<string>('pipeline.edition_cutoff', '22:00')
   const perBlockAll = { ...DEFAULT_ITEMS_PER_BLOCK, ...get<Partial<typeof DEFAULT_ITEMS_PER_BLOCK>>('edition.items_per_block', {}) }
   const minRelevance = get<Relevance>('triage.min_relevance_for_edition', 'media')
@@ -144,6 +151,13 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
         results.push({ state, type, skipped: `edição já ${existing.status}` })
         continue
       }
+      // Refazer não afrouxa o controle de qualidade: sem o mínimo de assuntos, a edição fica como está e a
+      // próxima coleta tenta de novo
+      if (redo && total < QA_LIMITS.minItems) {
+        results.push({ state, type, skipped: `só ${total} assunto(s), mínimo ${QA_LIMITS.minItems}` })
+        ctx.log.warn('edição ainda sem assuntos suficientes', { state, type, referenceDate, total })
+        continue
+      }
       const summary = {
         blocks: { estado: sel.estado.length, nacional: sel.nacional.length, internacional: sel.internacional.length },
         candidates: type === 'diaria' ? cands.length : undefined,
@@ -151,6 +165,7 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
         ...(repeats ? { updates: repeats.updates, repeats_skipped: repeats.skipped.length } : {}),
         ...(backfill ? { backfill_hours: backfill } : {}),
         composed_at: new Date().toISOString(),
+        ...(redo ? { refeita_em: new Date().toISOString() } : {}),
       }
       const row = { edition_type: type, state, reference_date: referenceDate, period_start: windows[type].start, period_end: windows[type].end, status: total ? 'in_review' : 'draft', summary }
       const { data: ed, error: e1 } = existing
@@ -176,6 +191,25 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
  */
 /** Total de assuntos escolhidos nos três blocos. */
 const blockCount = (s: Record<BlockKey, unknown[]>) => s.estado.length + s.nacional.length + s.internacional.length
+
+/**
+ * Dia cuja diária pode ser refeita agora: hoje, das 06h às 18h (Brasília). Antes das 06h o fluxo normal ainda
+ * está em andamento; depois das 18h a próxima edição já está perto.
+ */
+export function redoDate(now: Date): string | null {
+  const hour = (now.getUTCHours() + 21) % 24
+  return hour >= 6 && hour < 18 ? brtDate(now) : null
+}
+
+/**
+ * UFs com a diária da data reprovada ("failed") ou vazia ("draft"). "in_review"/"approved" ficam de fora: podem
+ * estar sendo ajustadas pelo editor no painel, e refazer trocaria as escolhas dele.
+ */
+export async function pendingDaily(ctx: JobContext, referenceDate: string): Promise<string[]> {
+  const { data, error } = await ctx.db.from('editions').select('state').eq('edition_type', 'diaria').eq('reference_date', referenceDate).in('status', ['failed', 'draft'])
+  if (error) throw new Error(`edições pendentes: ${error.message}`)
+  return (data ?? []).map((r) => r.state as string).sort()
+}
 
 /** Estados que recebem edição: piloto + estados dos destinatários (assinantes ativos e administradores). */
 export async function editionStates(ctx: JobContext, pilot: string[]): Promise<string[]> {

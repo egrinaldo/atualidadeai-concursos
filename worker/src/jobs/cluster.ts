@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Scope } from '../triage/classify.ts'
 import { aggregateCluster, assignClusters, type ClusterDoc, type Member } from '../triage/cluster.ts'
-import { selectAll } from '../db/paginate.ts'
+import { selectByTime } from '../db/paginate.ts'
 import { pool } from './triage.ts'
 import type { JobContext } from './types.ts'
 
@@ -69,12 +69,16 @@ async function clusterPass(_job: { payload: Record<string, unknown> }, ctx: JobC
 
   // Membros de assuntos recentes que ainda aceitam matérias + corpus da semana para o IDF
   const since = new Date(Math.min(...candidates.map(at)) - windowHours * 3_600_000).toISOString()
-  const members = (await selectAll((from, to) =>
-    ctx.db.from('news').select(`${COLS}, news_clusters!inner(status)`).eq('status', 'clustered').in('news_clusters.status', JOINABLE).gte('collected_at', since).order('id').range(from, to),
-  ).catch((e) => { throw new Error(`membros: ${e.message}`) })) as unknown as NewsRow[]
-  const corpusRows = await selectAll<{ title: string; excerpt: string | null }>((from, to) =>
-    ctx.db.from('news').select('title, excerpt').neq('status', 'discarded').gte('collected_at', new Date(Date.now() - 7 * 86_400_000).toISOString()).order('id').range(from, to),
-  ).catch((e) => { throw new Error(`corpus: ${e.message}`) })
+  // Leitura em faixas de tempo (selectByTime): mesmas linhas de antes, sem estourar o tempo limite do banco
+  const members = (await selectByTime(({ from, to }, first, last) => {
+    const q = ctx.db.from('news').select(`${COLS}, news_clusters!inner(status)`).eq('status', 'clustered').in('news_clusters.status', JOINABLE).gte('collected_at', from)
+    return (to ? q.lt('collected_at', to) : q).order('id').range(first, last)
+  }, since).catch((e) => { throw new Error(`membros: ${e.message}`) })) as unknown as NewsRow[]
+  // Todos os status menos "discarded" (lista positiva: usa o índice status + collected_at)
+  const corpusRows = await selectByTime<{ id: string; title: string; excerpt: string | null }>(({ from, to }, first, last) => {
+    const q = ctx.db.from('news').select('id, title, excerpt').in('status', ['collected', 'triaged', 'clustered', 'error']).gte('collected_at', from)
+    return (to ? q.lt('collected_at', to) : q).order('id').range(first, last)
+  }, new Date(Date.now() - 7 * 86_400_000).toISOString()).catch((e) => { throw new Error(`corpus: ${e.message}`) })
 
   const assignment = assignClusters(candidates.map(toDoc), members.map(toDoc), corpusRows, { threshold, windowHours, newId: randomUUID })
 

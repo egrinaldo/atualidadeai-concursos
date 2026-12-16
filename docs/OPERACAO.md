@@ -6,7 +6,7 @@ Manual do dia a dia do robô e do informativo: o que roda e quando, como ativar 
 
 | Hora | O que acontece | Onde |
 |---|---|---|
-| A cada 3h (00h07, 03h07, …) | Coleta → triagem → agrupamento → verificação → análise (IA) → auditoria de veracidade → revisão automática → **reforço da publicação** (depois das 06h, publica/envia o que ainda não saiu; antes das 06h não faz nada) | `worker-collect` |
+| A cada 3h (00h07, 03h07, …) | Coleta → triagem → agrupamento → verificação → análise (IA) → auditoria de veracidade → revisão automática → **reforço da publicação** (depois das 06h, publica/envia o que ainda não saiu; antes das 06h não faz nada). Das 06h às 18h, se a diária de hoje foi **reprovada por poucos assuntos** (ou ficou vazia), remonta com as notícias recém-analisadas → auditoria → PDF → envio, com o mesmo controle de qualidade (mínimo de 3 assuntos) e só dos estados pendentes | `worker-collect` (jobs `collect` e `refazer`) |
 | 22h12 | Auditoria pendente → revisão automática → **monta a diária** de amanhã → (segunda/dia 1) sínteses → auditoria → monta semanal/mensal | `worker-edition` (compose) |
 | 22h00–04h30 | **Prazo de revisão do editor** no painel (opcional: o robô já decidiu a fila) | Painel → Editorial |
 | 03h41 | Retenção LGPD do banco (`apply_retention`) | pg_cron `lgpd-retencao` |
@@ -80,7 +80,7 @@ Ligue **as duas pontas juntas**: só o site sem o Supabase não protege; só o S
 |---|---|
 | Alerta "recebem o PDF sem o bloco estadual" | Todas as fontes estaduais daquela UF estão desativadas ou falhando. Painel → Fontes; troque o feed (ROBO_NOTICIAS.md → Regras para novas fontes) |
 | Alerta "Edição diária … não foi montada" | GitHub → Actions → **worker-edition → Run workflow → step: compose** (sem `origem`). Depois **render** e **deliver** |
-| Alerta "não publicada" / PDF não saiu | Painel → Editorial → abra a edição (QA e situação). Ajuste e use **Gerar de novo**, depois rode **render** e **deliver** |
+| Alerta "não publicada" / PDF não saiu | Se foi reprovada por poucos assuntos, o robô tenta refazer sozinho ao fim de cada coleta, até as 18h. Para agir antes: Painel → Editorial → abra a edição (QA e situação). Ajuste e use **Gerar de novo**, depois rode **render** e **deliver** |
 | Alerta "Nenhuma coleta nas últimas 7h" | Rode **worker-collect** à mão. Se o problema persistir: `select * from dispatch_recent(24)` e o token (2.1) |
 | Alerta "disparo(s) recusado(s) pelo GitHub" | Token vencido ou sem permissão: gere outro (2.1) |
 | Alerta "e-mail(s) do informativo falharam" | Resend → **Logs**. A próxima publicação tenta de novo (até 3x). Domínio desverificado? Resend → Domains |

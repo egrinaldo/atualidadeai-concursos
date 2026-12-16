@@ -5,7 +5,7 @@ import { qaEdition } from '../pdf/qa.ts'
 import { renderEditionPdf } from '../pdf/render.ts'
 import type { JobContext } from './types.ts'
 
-type Edition = { id: string; edition_type: EditionType; state: string; reference_date: string; period_start: string; period_end: string; current_version: number; status: string; summary?: { updates?: Record<string, string> } | null }
+type Edition = { id: string; edition_type: EditionType; state: string; reference_date: string; period_start: string; period_end: string; current_version: number; status: string; summary?: { updates?: Record<string, string>; refeita_em?: string } | null }
 type ItemRow = {
   block: BlockKey
   position: number
@@ -20,19 +20,27 @@ const ANALYSIS_COLS =
   'id, audit_status, period_meta, editorial_title, summary, what_happened, context, historical_background, political_analysis, economic_analysis, social_impact, why_it_matters, consequences, relevance_for_exams, possible_exam_topics, memorize, exam_approaches, questions, references, news_clusters!inner(category, verification_status, source_count)'
 
 /**
+ * Edição remontada agora pelo "compose@refazer" (até 1h). O "render@refeita" gera só essas: outra edição do dia
+ * em revisão pode estar sendo ajustada pelo editor e não deve sair sozinha. Exportada para teste.
+ */
+export const justRedone = (summary: { refeita_em?: string } | null | undefined, now = Date.now()) =>
+  Boolean(summary?.refeita_em) && now - Date.parse(summary!.refeita_em!) < 3_600_000
+
+/**
  * Geração dos PDFs base (um por edição/UF, sem dados de assinante): monta o documento, renderiza (Playwright),
  * passa pelo controle de qualidade, envia ao bucket privado "documents" e registra em generated_documents.
  * Pega as edições da data (padrão: hoje em Brasília) que estão em revisão ou aprovadas — no horário-limite
  * da revisão (04h30) a edição em revisão é aprovada automaticamente (modo editorial padrão).
  * Itens sem auditoria de veracidade aprovada ficam fora (e o QA reprova se algum escapar).
- * Payload opcional: { referenceDate, editionId }.
+ * Payload opcional: { referenceDate, editionId, stage: 'refeita' }.
  */
 export async function renderJob(job: { payload: Record<string, unknown> }, ctx: JobContext) {
   const referenceDate = typeof job.payload.referenceDate === 'string' ? job.payload.referenceDate : brtDate(new Date())
   let q = ctx.db.from('editions').select('id, edition_type, state, reference_date, period_start, period_end, current_version, status, summary').in('status', ['in_review', 'approved'])
   q = typeof job.payload.editionId === 'string' ? q.eq('id', job.payload.editionId) : q.eq('reference_date', referenceDate)
-  const { data: editions, error } = await q
+  const { data, error } = await q
   if (error) throw new Error(`edições: ${error.message}`)
+  const editions = job.payload.stage === 'refeita' ? ((data ?? []) as Edition[]).filter((e) => justRedone(e.summary)) : data
   if (!editions?.length) return { referenceDate, rendered: 0 }
 
   const { chromium } = await import('playwright')

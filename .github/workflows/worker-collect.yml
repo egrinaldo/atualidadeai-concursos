@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     environment: production
+    outputs:
+      refazer: ${{ steps.pendencias.outputs.data }}
     defaults:
       run:
         working-directory: worker
@@ -33,6 +35,52 @@ jobs:
           # Sem a chave, análise e auditoria são ignoradas (as demais seguem normalmente)
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           # deliver@reforco: rede de segurança do envio das 06h (idempotente; antes das 06h não faz nada)
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+          EMAIL_REPLY_TO: ${{ secrets.EMAIL_REPLY_TO }}
+          EMAIL_TEST_TO: ${{ secrets.EMAIL_TEST_TO }}
+          SITE_URL: ${{ vars.SITE_URL }}
+      # Diária de hoje reprovada (ex.: poucos assuntos)? Roda mesmo se uma etapa acima falhou
+      - name: Há diária de hoje a refazer?
+        id: pendencias
+        if: ${{ !cancelled() }}
+        run: npm run job -- pendencias
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+
+  # Só das 06h às 18h (Brasília) e só quando há diária pendente: remonta com as notícias recém-analisadas, audita,
+  # gera o PDF (mesmo controle de qualidade) e envia. Edições já publicadas não são refeitas nem reenviadas.
+  refazer:
+    needs: collect
+    if: ${{ !cancelled() && needs.collect.outputs.refazer != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: production
+    # Mesma fila da montagem/geração: nunca roda junto com o worker-edition
+    concurrency:
+      group: worker-edition
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - name: Instalar Chromium (só para gerar PDF)
+        run: npx playwright install --with-deps chromium
+      - run: npm run job -- tick compose@refazer,audit@pdf,render@refeita,personalize,deliver@refeita
+        env:
+          TICK_SLOT: manual
+          TICK_REFERENCE_DATE: ${{ needs.collect.outputs.refazer }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_REPLY_TO: ${{ secrets.EMAIL_REPLY_TO }}

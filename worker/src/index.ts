@@ -6,10 +6,13 @@
  *   npm run job -- enqueue <tipo> [dedupeKey]  coloca uma tarefa na fila
  *   npm run job -- run [tipo,tipo] [máx]       processa a fila
  *   npm run job -- tick <tipo[,tipo]>          enfileira a rodada atual de cada etapa (sem duplicar) e processa em ordem
+ *   npm run job -- pendencias                  há diária de hoje reprovada a refazer? (saída para o GitHub Actions)
  */
+import { appendFileSync } from 'node:fs'
 import { loadConfig } from './config.ts'
 import { dbClient } from './db/client.ts'
 import { JOB_TYPES, postgresQueue, type JobType } from './db/queue.ts'
+import { pendingDaily, redoDate } from './jobs/compose.ts'
 import { handlers } from './jobs/index.ts'
 import { createLogger } from './lib/logger.ts'
 import { runQueue } from './runner.ts'
@@ -65,6 +68,13 @@ async function main() {
       log.info('fila processada', { type, ...summary })
       if (summary.failed > 0) process.exitCode = 1
     }
+    return
+  }
+  if (command === 'pendencias') {
+    const date = redoDate(new Date())
+    const states = date ? await pendingDaily(ctx, date) : []
+    log.info('diárias a refazer', { date, states })
+    if (states.length && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `data=${date}\n`)
     return
   }
   if (command === 'run') {
