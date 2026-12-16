@@ -1,3 +1,5 @@
+import { restoreAccentsDeep } from '../analysis/accents.ts'
+
 /**
  * Modelo do documento da edição (independente do banco e do HTML).
  * A ordem dos blocos é fixa: Estado → Nacional → Internacional.
@@ -101,7 +103,11 @@ export type SourceRow = {
 
 const isHttp = (u: string) => /^https?:\/\//i.test(u)
 
-export function toItem(r: SourceRow, n: number, questionStart: number): Item {
+/** Campos que não são texto nosso: códigos, fontes e datas. */
+const NOT_PROSE = ['refs', 'category', 'verification_status', 'audit_status', 'update_of', 'gabarito', 'dates']
+
+export function toItem(row: SourceRow, n: number, questionStart: number): Item {
+  const r = restoreAccentsDeep(row, NOT_PROSE) // garante a acentuação também em textos gravados antes da correção
   const refs = (r.refs ?? []).filter((x) => x && isHttp(x.url))
   const seen = new Set<string>()
   const references = refs.filter((x) => !seen.has(x.url) && seen.add(x.url)).map((x) => ({ source: x.source ?? new URL(x.url).hostname, title: x.title, url: x.url, official: !!x.official }))

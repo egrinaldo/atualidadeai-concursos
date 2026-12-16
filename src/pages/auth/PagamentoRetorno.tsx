@@ -4,6 +4,7 @@ import { Button, Icon, type IconName } from '@/components/ui'
 import { useSession } from '@/hooks/useSession'
 import { formatDate, loadBilling, syncSubscription, type BillingSnapshot } from '@/lib/billing'
 import { cn } from '@/utils/cn'
+import { trackAssinatura } from '@/lib/googleAds'
 
 type Outcome = 'success' | 'pending' | 'failure'
 
@@ -32,6 +33,9 @@ export function PagamentoRetorno() {
       const b = await loadBilling()
       if (!active) return
       setBilling(b)
+      if (b.subscription?.status === 'active' && b.lastPayment?.status === 'approved') {
+        trackAssinatura(b.lastPayment.external_payment_id || b.lastPayment.id, Number(b.lastPayment.amount) || 19.99)
+      }
       // Pagamento recém-feito pode levar alguns segundos para ser confirmado
       if (b.subscription?.status === 'pending' && attempt < 3) setTimeout(() => active && setAttempt((n) => n + 1), 4000)
     })()

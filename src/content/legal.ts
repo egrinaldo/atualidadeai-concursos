@@ -10,8 +10,8 @@
  * {{site}}, {{preco}}.
  */
 
-export const LEGAL_VERSION = '1.0'
-export const LEGAL_EFFECTIVE_DATE = '07/11/2026'
+export const LEGAL_VERSION = '1.1'
+export const LEGAL_EFFECTIVE_DATE = '15/12/2026'
 
 export type LegalBlock = { p: string } | { ul: string[] } | { note: string }
 export type LegalSection = { id: string; title: string; blocks: LegalBlock[] }
@@ -270,7 +270,7 @@ export const privacyPolicy: LegalDocument = {
           ],
         },
         {
-          p: 'A Plataforma não trata dados pessoais sensíveis (art. 5º, II, da LGPD) e não utiliza cookies de publicidade ou de rastreamento. São utilizados apenas recursos de armazenamento local do navegador estritamente necessários para manter o usuário conectado e para o funcionamento das páginas.',
+          p: 'A Plataforma não trata dados pessoais sensíveis (art. 5º, II, da LGPD). Por padrão, são utilizados apenas recursos de armazenamento local do navegador estritamente necessários para manter o usuário conectado e para o funcionamento das páginas. Cookies de medição de anúncios (Google Ads) só são ativados se o usuário aceitar no aviso de cookies exibido no site; a escolha pode ser alterada a qualquer momento pelo link "Cookies" no rodapé.',
         },
       ],
     },
@@ -286,6 +286,7 @@ export const privacyPolicy: LegalDocument = {
             'Cumprir obrigações legais e regulatórias, inclusive fiscais, de defesa do consumidor e a guarda de registros de acesso — cumprimento de obrigação legal (art. 7º, II) e art. 15 do Marco Civil da Internet.',
             'Garantir a segurança da Plataforma e do titular, prevenir fraudes e abusos (como a limitação de tentativas por endereço IP) — legítimo interesse (art. 7º, IX, e art. 10 da LGPD).',
             'Entrar em contato com interessados que iniciaram o cadastro e não o concluíram, para auxiliá-los na conclusão — legítimo interesse (art. 7º, IX, e art. 10), assegurado o direito de oposição a qualquer tempo.',
+            'Medir a eficácia dos anúncios da própria AtualidadeAI no Google (por exemplo, saber se um anúncio levou a um cadastro ou a uma assinatura), por meio de cookies do Google Ads — somente com o consentimento do usuário (art. 7º, I), revogável a qualquer tempo.',
             'Exercer direitos em processos judiciais, administrativos ou arbitrais — art. 7º, VI.',
           ],
         },
@@ -305,6 +306,7 @@ export const privacyPolicy: LegalDocument = {
             'Vercel Inc.: hospedagem e entrega do site (operador).',
             'Mercado Pago Instituição de Pagamento Ltda.: processamento de pagamentos e assinaturas; trata dados de pagamento também como controlador, conforme sua própria política de privacidade.',
             'Resend (Plus Five Five, Inc.): envio de e-mails transacionais (operador).',
+            'Google LLC (Google Ads): medição de conversões dos anúncios da AtualidadeAI, apenas para quem aceitar os cookies de medição. São enviados dados técnicos da navegação e, em caso de assinatura, o identificador e o valor do pagamento; não são enviados nome, e-mail ou dados de cartão.',
             'TikTok: a conta oficial da AtualidadeAI Concursos usa a integração oficial do TikTok apenas para enviar os vídeos da própria AtualidadeAI como rascunho e ler as métricas públicas dessa mesma conta. Nenhum dado de assinantes, de interessados ou de outros usuários do TikTok é enviado ao TikTok ou coletado dele.',
             'Autoridades públicas, mediante requisição legal ou ordem judicial.',
           ],

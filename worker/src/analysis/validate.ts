@@ -1,3 +1,4 @@
+import { restoreAccentsDeep } from './accents.ts'
 import { z } from 'zod'
 import { detectLanguage } from '../triage/text.ts'
 import type { AnalysisInput } from './prompt.ts'
@@ -153,7 +154,7 @@ export function validateAnalysis(raw: string, input: AnalysisInput, opts: { allo
   }
   const r = analysisSchema.safeParse(parsed)
   if (!r.success) return { ok: false, errors: r.error.issues.slice(0, 10).map((i) => `${i.path.join('.') || 'raiz'}: ${i.message}`), warnings: [] }
-  const data = r.data
+  const data = restoreAccentsDeep(r.data) // repõe acentos que o modelo esqueceu
   const errors: string[] = []
   const warnings: string[] = []
   const allowed = allowedNumbers(input)
@@ -178,7 +179,9 @@ export function validateAnalysis(raw: string, input: AnalysisInput, opts: { allo
   data.consequencias.projecoes.forEach((m, i) => check(`consequencias.projecoes[${i}]`, m, false))
 
   const prose = [data.titulo_editorial, data.resumo, data.o_que_aconteceu, data.contexto, data.por_que_importa, data.relevancia_para_concursos, ...data.memorizar].join(' ')
-  const noAccents = unaccentedWords(prose)
+  // Texto todo sem acento volta para o modelo reescrever (há palavras ambíguas que só ele resolve); falhas soltas já foram repostas acima
+  const original = [r.data.titulo_editorial, r.data.resumo, r.data.o_que_aconteceu, r.data.contexto, r.data.por_que_importa, r.data.relevancia_para_concursos, ...r.data.memorizar].join(' ')
+  const noAccents = unaccentedWords(original)
   if (noAccents.length >= 3) errors.push(`texto sem acentuação (ex.: ${noAccents.slice(0, 5).join(', ')}): reescreva com a ortografia oficial`)
   const copied = copiedSpans([data.titulo_editorial, data.resumo, data.o_que_aconteceu, data.contexto, data.por_que_importa, ...data.memorizar, ...data.questoes.map((q) => q.enunciado)].join(' \n '), input.sources.map((s) => `${s.title}. ${s.text}`))
   // Sínteses partem dos NOSSOS textos diários (já reescritos): repetir trechos deles não é cópia de veículo

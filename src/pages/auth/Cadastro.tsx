@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { trackCadastro } from '@/lib/googleAds'
 import { Alert } from '@/components/forms/Alert'
 import { Checkbox, PasswordField, SelectField, TextField } from '@/components/forms/Field'
 import { AuthLayout } from '@/components/layout/AuthLayout'
@@ -132,6 +133,7 @@ export function Cadastro() {
       setServerError({ message: result.message, code: result.code })
       return
     }
+    trackCadastro()
     setDoneEmail(payload.email)
     window.scrollTo({ top: 0 })
   }

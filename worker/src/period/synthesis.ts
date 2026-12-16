@@ -1,3 +1,4 @@
+import { restoreAccentsDeep } from '../analysis/accents.ts'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import type { AIClient } from '../ai/client.ts'
@@ -107,7 +108,7 @@ export function validateSynthesis(raw: string, input: AnalysisInput): SynthesisV
   const errors = base.ok ? [] : [...base.errors]
   try {
     const t = timelineSchema.safeParse((extractJson(raw) as { linha_do_tempo?: unknown }).linha_do_tempo)
-    if (t.success) timeline = t.data
+    if (t.success) timeline = restoreAccentsDeep(t.data)
     else errors.push(`linha_do_tempo: ${t.error.issues[0]?.message ?? 'inválida'} (2 a 10 itens com "data" e "fato")`)
   } catch {
     /* JSON inválido já reportado */
