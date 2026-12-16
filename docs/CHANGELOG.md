@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 16/12/2026 — Agrupamento sem estouro de tempo e diária reprovada refeita sozinha
+
+- **Problema:** em 16/12 a diária de SE foi reprovada no controle de qualidade (2 assuntos; mínimo 3) e não saiu às 06h. Desde 14/12 às 21h o agrupamento falhava em parte das coletas (`statement timeout` ao ler `news`), atrasando a análise das notícias.
+- **Agrupamento:** a leitura passa a ser em faixas de 12h pela data de coleta (`selectByTime`), com divisão da faixa e novas tentativas se o banco demorar. Mesmas notícias e mesmo critério de agrupamento. Também deixa de haver corte silencioso acima de 20.000 linhas. Sem migração.
+- **Diária reprovada:** ao fim de cada coleta, das 06h às 18h, o job `refazer` remonta só as diárias reprovadas ou vazias, audita, gera o PDF e envia. Mínimo de assuntos, auditoria e controle de qualidade não mudaram; sem assuntos suficientes, nada é enviado e a próxima coleta tenta de novo. Semanal e mensal continuam manuais.
+
 ## 11/11/2026 — Black Friday: R$ 9,90/mês garantido (ajuste do mesmo dia)
 
 - Decisão do responsável: exibir só **R$ 9,90/mês** (sem preço "de") e **manter R$ 9,90 nas renovações** para quem assinar até 29/11/2026. Novas assinaturas a partir de 30/11/2026: R$ 29,90/mês. O reajuste automático após o 1º mês (`adjustAfterIntro`) fica desligado (`intro_pending = false` na criação). Site, Termos (cláusula 5), FAQ e vídeos diários atualizados.
