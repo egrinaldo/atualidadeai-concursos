@@ -17,10 +17,10 @@ Complementa `SEGURANCA_AUDITORIA.md` e `SEGURANCA_CORRECOES.md` (05/11/2026).
 | Risco | Situação | Mitigação |
 | --- | --- | --- |
 | Privilégios padrão do papel `supabase_admin` ainda liberam novos objetos criados por ele | Não alterável pelo projeto | As migrações do projeto usam o papel `postgres` (corrigido). Toda migração nova deve conter `enable row level security` e GRANTs explícitos; rodar o Security Advisor após cada migração |
-| CORS `*` nas Edge Functions (I1) | Aceito | Autenticação por cabeçalho Bearer; pode ser restrito ao domínio quando houver domínio próprio |
+| CORS `*` nas Edge Functions (I1) | **Corrigido (19/12/2026)** | Lista exata de origens em `_shared/http.ts` (`withCors`) |
 | Dicas de GRANT nas mensagens de erro do PostgREST (I2) | Aceito | Não expõe dados; só nomes de tabelas |
 | Sessão em `localStorage` (I3) | Aceito (padrão Supabase) | CSP estrita sem scripts de terceiros; manter a CSP ao adicionar bibliotecas |
-| CAPTCHA ausente (V04) | **Implementado (2.9), aguarda chaves** | `useCaptcha` (Turnstile) no cadastro/login/recuperação; ativar conforme OPERACAO.md §2.2 |
+| CAPTCHA ausente (V04) | **Ativo em produção (conferido em 19/12/2026)** | `useCaptcha` (Turnstile) + Supabase Auth |
 | Prévias da Vercel | Não verificado (conector desconectado) | Confirmar em Vercel → Settings → Deployment Protection que "Vercel Authentication" está ativo para prévias |
 | Verificação de senhas vazadas (I8) | Requer plano pago do Supabase | Ativar ao migrar de plano |
 | Mercado Pago 429 mostrado como erro genérico | **Resolvido (2.9)** | 429 do provedor vira 503 com `Retry-After` em criar/cancelar |
