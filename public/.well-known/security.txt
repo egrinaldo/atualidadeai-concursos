@@ -1,0 +1,4 @@
+Contact: mailto:atualidadeaiconcursos@gmail.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: pt-BR, pt
+Canonical: https://www.atualidadeaiconcursos.com.br/.well-known/security.txt

@@ -6,7 +6,11 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/:pagina(cadastro|entrar|recuperar-senha|redefinir-senha|confirmar-email|conta|admin|tiktok|termos|privacidade){/}?",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pagamento/:etapa(retorno|sucesso|pendente|falha){/}?",
       "destination": "/index.html"
     }
   ],
@@ -41,6 +45,10 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://www.atualidadeaiconcursos.com.br"
         }
       ]
     },
