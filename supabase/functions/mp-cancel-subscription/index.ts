@@ -6,13 +6,11 @@
  * retornado pela API.
  */
 import { adminClient, logEvent, rateLimited, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, providerBusy, tooManyRequests } from '../_shared/http.ts'
+import { errorMessage, json, providerBusy, tooManyRequests, withCors } from '../_shared/http.ts'
 import { MercadoPago, MercadoPagoError } from '../_shared/mercadopago.ts'
 import { applyPreapproval } from '../_shared/sync.ts'
 
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const admin = adminClient()
@@ -47,4 +45,4 @@ Deno.serve(async (req) => {
     if (e instanceof MercadoPagoError && e.status === 429) return providerBusy()
     return json({ error: 'Não foi possível cancelar agora. Tente novamente em instantes.' }, 502)
   }
-})
+}))

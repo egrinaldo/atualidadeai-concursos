@@ -17,6 +17,7 @@
  * Segredos: TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET; opcional TIKTOK_REDIRECT_URI.
  */
 import { adminClient, rateLimited, sessionAal, userFromRequest } from '../_shared/db.ts'
+import { json, withCors } from '../_shared/http.ts'
 import {
   API,
   apiError,
@@ -36,16 +37,6 @@ import {
   USER_FIELDS,
   VIDEO_FIELDS,
 } from './lib.ts'
-
-const cors: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-tiktok-action, x-tiktok-token',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json; charset=utf-8' } })
-}
 
 const DEFAULT_REDIRECT = 'https://www.atualidadeaiconcursos.com.br/tiktok'
 
@@ -85,8 +76,7 @@ function failure(e: unknown, action: string): Response {
   return json({ error: 'Não foi possível falar com o TikTok agora. Tente novamente.' }, 502)
 }
 
-Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const db = adminClient()
@@ -192,4 +182,4 @@ Deno.serve(async (req) => {
   } catch (e) {
     return failure(e, action)
   }
-})
+}, ['x-tiktok-action', 'x-tiktok-token']))

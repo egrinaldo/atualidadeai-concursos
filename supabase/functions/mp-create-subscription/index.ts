@@ -7,7 +7,7 @@
  * NÃO ativa nada: a ativação só ocorre após consulta à API (webhook/sync).
  */
 import { adminClient, logEvent, rateLimited, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, providerBusy, requireEnv, tooManyRequests } from '../_shared/http.ts'
+import { errorMessage, json, providerBusy, requireEnv, tooManyRequests, withCors } from '../_shared/http.ts'
 import { billingToMp, firstChargeAmount, introActive } from '../_shared/mapping.ts'
 import { MercadoPago, MercadoPagoError } from '../_shared/mercadopago.ts'
 
@@ -22,9 +22,7 @@ function backUrl(siteUrl: string): string {
   return `${requireEnv('SUPABASE_URL').replace(/\/+$/, '')}/functions/v1/mp-return`
 }
 
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const admin = adminClient()
@@ -140,7 +138,7 @@ Deno.serve(async (req) => {
     const status = e instanceof MercadoPagoError && e.status < 500 ? 400 : 502
     return json({ error: 'Não foi possível iniciar o pagamento. Tente novamente em instantes.' }, status)
   }
-})
+}))
 
 const brl = (v: number) => 'R$ ' + v.toFixed(2).replace('.', ',')
 

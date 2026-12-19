@@ -6,8 +6,9 @@ export function exportMyData() {
   return call<Record<string, unknown>>('account', { action: 'export' })
 }
 
-export function deleteMyAccount(password: string) {
-  return call<{ deleted: true }>('account', { action: 'delete', password })
+/** Chamar logo após confirmar a senha (signIn): o servidor exige senha usada há no máximo 5 minutos. */
+export function deleteMyAccount() {
+  return call<{ deleted: true }>('account', { action: 'delete' })
 }
 
 export function downloadJson(filename: string, data: unknown) {

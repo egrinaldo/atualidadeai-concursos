@@ -11,14 +11,12 @@
  *   { action: "delete", id }                           → remove da lista e apaga o PDF (o limite gratuito continua contado)
  */
 import { adminClient, rateLimited, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, tooManyRequests } from '../_shared/http.ts'
+import { errorMessage, json, tooManyRequests, withCors } from '../_shared/http.ts'
 import { canSubmit, checkUpload, cleanCargo, cleanFileName, isUuid, quota, storagePath, summarize } from './lib.ts'
 
 const BUCKET = 'editais'
 
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const db = adminClient()
@@ -113,4 +111,4 @@ Deno.serve(async (req) => {
     console.error('[edital]', action, errorMessage(e))
     return json({ error: 'Não foi possível concluir agora. Tente novamente em instantes.' }, 500)
   }
-})
+}))
