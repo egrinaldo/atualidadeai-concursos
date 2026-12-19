@@ -4,7 +4,8 @@
  */
 export async function pdfText(data: Uint8Array, opts: { maxPages?: number } = {}): Promise<{ text: string; pages: number }> {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-  const doc = await pdfjs.getDocument({ data, useSystemFonts: false, disableFontFace: true, verbosity: 0 }).promise
+  const task = pdfjs.getDocument({ data, useSystemFonts: false, disableFontFace: true, verbosity: 0 })
+  const doc = await task.promise
   const total = doc.numPages
   const limit = Math.min(total, opts.maxPages ?? 400)
   const out: string[] = []
@@ -32,7 +33,7 @@ export async function pdfText(data: Uint8Array, opts: { maxPages?: number } = {}
     out.push(lines.join('\n'))
     page.cleanup()
   }
-  await doc.destroy()
+  await task.destroy()
   return { text: normalizeText(out.join('\n\n')), pages: total }
 }
 
