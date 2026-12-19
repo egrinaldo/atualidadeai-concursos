@@ -9,7 +9,7 @@
  */
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0'
 import { adminClient, rateLimited, sessionAal, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, tooManyRequests } from '../_shared/http.ts'
+import { errorMessage, json, tooManyRequests, withCors } from '../_shared/http.ts'
 import { cleanText, EDITABLE_FIELDS, EDITION_TRANSITIONS, isUuid, SETTINGS, validateAnalysisEdit, validateNewSource, validateSetting } from './validate.ts'
 
 type Db = SupabaseClient
@@ -370,9 +370,7 @@ async function robot(db: Db) {
 
 /* ------------------------------ Rotas ------------------------------ */
 
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const db = adminClient()
@@ -417,4 +415,4 @@ Deno.serve(async (req) => {
     console.error('[editorial]', action, errorMessage(e))
     return json({ error: 'Não foi possível concluir a operação. Tente novamente.' }, 502)
   }
-})
+}))
