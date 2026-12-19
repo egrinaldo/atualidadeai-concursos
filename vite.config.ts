@@ -1,5 +1,6 @@
+import { copyFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -30,6 +31,21 @@ function assertNoSecretsInPublicEnv(mode: string) {
   }
 }
 
+/**
+ * Gera dist/404.html (cópia do index.html). A Vercel o entrega com status 404 nos endereços que não estão em
+ * "rewrites" (vercel.json), e o App mostra "Página não encontrada". Página nova no App.tsx = incluir em rewrites.
+ */
+function pagina404(): Plugin {
+  return {
+    name: 'pagina-404',
+    apply: 'build',
+    writeBundle(options) {
+      const dir = options.dir ?? 'dist'
+      copyFileSync(`${dir}/index.html`, `${dir}/404.html`)
+    },
+  }
+}
+
 // Tailwind CSS v4 é integrado via plugin oficial do Vite (@tailwindcss/vite).
 // Isso dispensa PostCSS, conforme diretriz do projeto.
 export default defineConfig(({ mode }) => {
@@ -41,7 +57,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     define: { 'import.meta.env.VITE_TURNSTILE_SITE_KEY': JSON.stringify(turnstileSiteKey) },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), pagina404()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

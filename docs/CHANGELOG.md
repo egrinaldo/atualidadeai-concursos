@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## 19/12/2026 — Correções de segurança (404, CORS, security.txt, exclusão de conta, dependências)
+
+- **404 real:** endereços inexistentes respondiam 200 com a página inicial. `vercel.json` agora lista as páginas do site; o resto recebe `404.html` (gerado no build) com status 404. **Página nova no `App.tsx` precisa entrar em `rewrites`.**
+- **CORS restrito:** as Edge Functions só liberam o site oficial, o `SITE_URL` e os endereços exatos do segredo opcional `CORS_ORIGINS`. Para usar localhost ou uma prévia da Vercel contra o projeto real, inclua o endereço em `CORS_ORIGINS`. Webhook e conciliação não enviam CORS.
+- **`/.well-known/security.txt`** criado (renovar antes de 01/12/2027).
+- **Exclusão de conta:** com o CAPTCHA ligado no Supabase Auth, a conferência de senha feita pela função era recusada. O site agora confirma a senha com novo login + anti-robô, e a função exige senha usada há no máximo 5 minutos. **Publicar a função `account` junto com o site.**
+- **Worker:** `pdfjs-dist` 6.5.438 (CVE-2026-16633) e `fast-xml-parser` 5.12.1.
+
 ## 16/12/2026 — Agrupamento sem estouro de tempo e diária reprovada refeita sozinha
 
 - **Problema:** em 16/12 a diária de SE foi reprovada no controle de qualidade (2 assuntos; mínimo 3) e não saiu às 06h. Desde 14/12 às 21h o agrupamento falhava em parte das coletas (`statement timeout` ao ler `news`), atrasando a análise das notícias.

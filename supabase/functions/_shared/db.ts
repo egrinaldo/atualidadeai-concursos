@@ -22,20 +22,34 @@ export async function userFromRequest(req: Request, admin: SupabaseClient): Prom
   return data.user
 }
 
-/**
- * Nível de autenticação da sessão (aal1 = senha; aal2 = senha + código MFA).
- * Lido do JWT já validado por userFromRequest.
- */
-export function sessionAal(req: Request): 'aal1' | 'aal2' | null {
+export type SessionClaims = { aal?: string; amr?: { method?: string; timestamp?: number }[] }
+
+/** Conteúdo do JWT da sessão. Só usar DEPOIS de userFromRequest, que valida o token. */
+export function sessionClaims(req: Request): SessionClaims | null {
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
   const part = token.split('.')[1]
   if (!part) return null
   try {
-    const payload = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')))
-    return payload.aal === 'aal2' ? 'aal2' : payload.aal === 'aal1' ? 'aal1' : null
+    return JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')))
   } catch {
     return null
   }
+}
+
+/** Nível de autenticação da sessão (aal1 = senha; aal2 = senha + código MFA). */
+export function sessionAal(req: Request): 'aal1' | 'aal2' | null {
+  const aal = sessionClaims(req)?.aal
+  return aal === 'aal1' || aal === 'aal2' ? aal : null
+}
+
+/** A senha foi digitada nesta sessão há no máximo maxAgeSeconds? (renovar o token não muda essa hora) */
+export function recentPasswordLogin(claims: SessionClaims | null, nowMs: number, maxAgeSeconds = 300): boolean {
+  const list = Array.isArray(claims?.amr) ? claims.amr : []
+  return list.some((m) => {
+    if (m?.method !== 'password' || typeof m.timestamp !== 'number') return false
+    const age = nowMs / 1000 - m.timestamp
+    return age >= -60 && age <= maxAgeSeconds
+  })
 }
 
 /**

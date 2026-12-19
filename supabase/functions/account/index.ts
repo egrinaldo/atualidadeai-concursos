@@ -3,44 +3,34 @@
  *
  * Direitos do titular (LGPD):
  *   { action: "export" }                    → todos os dados pessoais do usuário (JSON)
- *   { action: "delete", password: "..." }   → exclui a conta
+ *   { action: "delete" }                    → exclui a conta
  *   { action: "documents" }                 → informativos entregues ao assinante (área do assinante)
  *   { action: "document_url", delivery_id } → link temporário (2 min) da cópia personalizada
  *
  * Exclusão:
- * - exige a senha atual (evita exclusão com sessão roubada ou esquecida aberta);
+ * - exige senha confirmada há no máximo 5 minutos (evita exclusão com sessão roubada ou esquecida aberta).
+ *   O site refaz o login com senha + anti-robô; aqui conferimos a hora em que a senha foi usada (claim "amr"
+ *   do JWT já validado). A função não pode testar a senha sozinha: o Supabase Auth exige o CAPTCHA;
  * - cancela no Mercado Pago assinaturas ativas/pendentes (sem novas cobranças);
  * - apaga perfil, preferências, assinaturas, e-mails registrados e lead;
  * - mantém os PAGAMENTOS sem vínculo com a pessoa (user_id = null), pois são
  *   registros financeiros com obrigação legal de guarda;
  * - administradores não podem se excluir por aqui (evita perder o acesso).
  */
-import { adminClient, logEvent, rateLimited, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, requireEnv, tooManyRequests } from '../_shared/http.ts'
+import { adminClient, logEvent, rateLimited, recentPasswordLogin, sessionClaims, userFromRequest } from '../_shared/db.ts'
+import { errorMessage, json, tooManyRequests, withCors } from '../_shared/http.ts'
 import { MercadoPago } from '../_shared/mercadopago.ts'
 
 // deno-lint-ignore no-explicit-any
 type Any = any
 
-async function passwordMatches(email: string, password: string): Promise<boolean> {
-  const res = await fetch(`${requireEnv('SUPABASE_URL')}/auth/v1/token?grant_type=password`, {
-    method: 'POST',
-    headers: { apikey: requireEnv('SUPABASE_ANON_KEY'), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
-    signal: AbortSignal.timeout(10000),
-  })
-  return res.ok
-}
-
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const db = adminClient()
   const user = await userFromRequest(req, db)
   if (!user) return json({ error: 'Faça login.' }, 401)
-  const body = (await req.json().catch(() => ({}))) as { action?: string; password?: string; delivery_id?: string }
+  const body = (await req.json().catch(() => ({}))) as { action?: string; delivery_id?: string }
   // Downloads da área têm limite próprio; exportar/excluir seguem o limite estrito
   const docsAction = body.action === 'documents' || body.action === 'document_url'
   if (await rateLimited(db, docsAction ? `account-docs:${user.id}` : `account:${user.id}`, docsAction ? 60 : 10, 600)) return tooManyRequests()
@@ -115,10 +105,10 @@ Deno.serve(async (req) => {
     }
 
     if (body.action === 'delete') {
-      if (typeof body.password !== 'string' || !body.password || !user.email) return json({ error: 'Informe sua senha para confirmar.' }, 400)
+      if (!user.email) return json({ error: 'Conta sem e-mail. Fale com o suporte.' }, 400)
+      if (!recentPasswordLogin(sessionClaims(req), Date.now())) return json({ error: 'Confirme sua senha novamente para excluir a conta.', code: 'reauth_required' }, 403)
       const { data: isAdmin } = await db.from('admins').select('user_id').eq('user_id', user.id).maybeSingle()
       if (isAdmin) return json({ error: 'Contas de administrador não podem ser excluídas por aqui.' }, 409)
-      if (!(await passwordMatches(user.email, body.password))) return json({ error: 'Senha incorreta.' }, 403)
 
       const { data: subs } = await db
         .from('subscriptions')
@@ -149,4 +139,4 @@ Deno.serve(async (req) => {
     console.error('[account]', body.action, errorMessage(e))
     return json({ error: 'Não foi possível concluir agora. Tente novamente em instantes.' }, 502)
   }
-})
+}))

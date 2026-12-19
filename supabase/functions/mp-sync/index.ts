@@ -7,13 +7,11 @@
  * A decisão é sempre baseada na API do Mercado Pago, nunca na URL de retorno.
  */
 import { adminClient, logEvent, rateLimited, userFromRequest } from '../_shared/db.ts'
-import { errorMessage, json, preflight, tooManyRequests } from '../_shared/http.ts'
+import { errorMessage, json, tooManyRequests, withCors } from '../_shared/http.ts'
 import { MercadoPago } from '../_shared/mercadopago.ts'
 import { applyPreapproval, fullSync } from '../_shared/sync.ts'
 
-Deno.serve(async (req) => {
-  const pre = preflight(req)
-  if (pre) return pre
+Deno.serve(withCors(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
 
   const admin = adminClient()
@@ -57,4 +55,4 @@ Deno.serve(async (req) => {
     .eq('id', sub.id)
     .single()
   return json({ status: fresh?.status ?? sub.status, subscription: fresh })
-})
+}))
