@@ -1,5 +1,8 @@
 import { selectAll } from '../db/paginate.ts'
 import { activeSubscribers } from '../delivery/recipients.ts'
+import { DEFAULT_EXAM_RESERVE } from '../analysis/select.ts'
+import { isExamTopic } from '../triage/rules.ts'
+import { fold } from '../triage/text.ts'
 import { brtDate, DEFAULT_ITEMS_PER_BLOCK, editionTypesFor, editionWindow, referenceDateFor, selectEditionItems, type EditionCandidate } from '../pdf/edition.ts'
 import type { BlockKey, EditionType } from '../pdf/model.ts'
 import { periodStories, planStory, synthesisKindFor } from '../period/plan.ts'
@@ -19,6 +22,7 @@ export async function loadSettings(ctx: JobContext) {
 
 type Row = {
   id: string
+  title: string
   scope: 'estadual' | 'nacional' | 'internacional'
   state: string | null
   relevance: Relevance | null
@@ -68,6 +72,7 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
     minRelevance,
     editionStatuses: get<string[]>('verification.edition_statuses', ['corroborada', 'parcialmente_corroborada', 'nao_confirmada']),
     singleSourceMinReliability: Number(get('verification.single_source_min_reliability', 4)),
+    examReserve: { ...DEFAULT_EXAM_RESERVE, ...get<Partial<typeof DEFAULT_EXAM_RESERVE>>('edition.exam_reserve', {}) }, // só a diária usa
   }
 
   const windows = Object.fromEntries(types.map((t) => [t, editionWindow(t, referenceDate, cutoff)])) as Record<EditionType, { start: string; end: string }>
@@ -81,7 +86,7 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
   const rows = (!types.includes('diaria') ? [] : await selectAll((from, to) =>
     ctx.db
       .from('news_clusters')
-      .select('id, scope, state, relevance, relevance_score, verification_status, needs_review, source_count, first_seen_at, last_seen_at, news!inner(news_sources!inner(reliability_level)), news_analyses!inner(id, status, generated_at, editorial_title, summary)')
+      .select('id, title, scope, state, relevance, relevance_score, verification_status, needs_review, source_count, first_seen_at, last_seen_at, news!inner(news_sources!inner(reliability_level)), news_analyses!inner(id, status, generated_at, editorial_title, summary)')
       .eq('status', 'analyzed')
       .in('relevance', allowed)
       .in('news_analyses.status', ['valid', 'edited'])
@@ -94,7 +99,7 @@ export async function composeJob(job: { payload: Record<string, unknown> }, ctx:
 
   const cands: (EditionCandidate & { title: string; summary: string })[] = rows.map((r) => {
     const latest = [...r.news_analyses].sort((a, b) => b.generated_at.localeCompare(a.generated_at))[0]
-    return { ...r, analysis_id: latest.id, title: latest.editorial_title, summary: latest.summary, best_reliability: Math.max(...r.news.map((n) => n.news_sources.reliability_level)) }
+    return { ...r, exam_topic: isExamTopic(fold(r.title)) || isExamTopic(fold(latest.editorial_title)), analysis_id: latest.id, title: latest.editorial_title, summary: latest.summary, best_reliability: Math.max(...r.news.map((n) => n.news_sources.reliability_level)) }
   })
 
   const results: Record<string, unknown>[] = []

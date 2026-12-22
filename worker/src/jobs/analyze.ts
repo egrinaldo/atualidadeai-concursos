@@ -4,7 +4,9 @@ import { AIError } from '../ai/types.ts'
 import { generateAnalysis, toAnalysisRow } from '../analysis/generate.ts'
 import { selectAll } from '../db/paginate.ts'
 import { buildInput, inputHash, PROMPT_VERSION, type AnalysisInput } from '../analysis/prompt.ts'
-import { selectForAnalysis, type Block, type Candidate, type SelectionPolicy } from '../analysis/select.ts'
+import { isExamTopic } from '../triage/rules.ts'
+import { fold } from '../triage/text.ts'
+import { DEFAULT_EXAM_RESERVE, selectForAnalysis, type Block, type Candidate, type SelectionPolicy } from '../analysis/select.ts'
 import { RELEVANCE_RANK, type Relevance } from '../triage/classify.ts'
 import { emergencyLimit, runDeadline } from '../ai/budget.ts'
 import { editionStates } from './compose.ts'
@@ -29,6 +31,7 @@ async function settings(ctx: JobContext) {
       minRelevance: get<Relevance>('triage.min_relevance_for_edition', 'media'),
       editionStatuses: get<string[]>('verification.edition_statuses', ['corroborada', 'parcialmente_corroborada', 'nao_confirmada']),
       singleSourceMinReliability: Number(get('verification.single_source_min_reliability', 4)),
+      examReserve: { ...DEFAULT_EXAM_RESERVE, ...get<Partial<Record<Block, number>>>('edition.exam_reserve', {}) },
     } satisfies SelectionPolicy,
     models: models?.length ? models : DEFAULT_ANALYSIS_MODELS,
     dailyBudget: emergencyLimit(get),
@@ -67,12 +70,12 @@ export async function analyzeJob(job: { id: string; payload: Record<string, unkn
   // Analisados também entram na disputa pelas vagas de cada bloco (senão cada rodada desceria na fila gastando cota)
   const rows = await selectAll((from, to) =>
     ctx.db.from('news_clusters')
-      .select('id, status, scope, state, category, relevance, relevance_score, verification_status, needs_review, source_count, news!inner(news_sources!inner(reliability_level))')
+      .select('id, title, status, scope, state, category, relevance, relevance_score, verification_status, needs_review, source_count, news!inner(news_sources!inner(reliability_level))')
       .in('status', ['verified', 'analyzed']).in('relevance', allowedRelevance).gte('last_seen_at', since).order('id').range(from, to),
   ).catch((e) => { throw new Error(`assuntos: ${e.message}`) })
-  type Row = Omit<Candidate, 'best_reliability'> & { status: string; category: string | null; source_count: number; news: { news_sources: { reliability_level: number } }[] }
+  type Row = Omit<Candidate, 'best_reliability'> & { title: string; status: string; category: string | null; source_count: number; news: { news_sources: { reliability_level: number } }[] }
   const clusters = new Map(((rows ?? []) as unknown as Row[]).map((r) => [r.id, r]))
-  const cands: Candidate[] = [...clusters.values()].map((r) => ({ ...r, best_reliability: Math.max(...r.news.map((n) => n.news_sources.reliability_level)) }))
+  const cands: Candidate[] = [...clusters.values()].map((r) => ({ ...r, exam_topic: isExamTopic(fold(r.title)), best_reliability: Math.max(...r.news.map((n) => n.news_sources.reliability_level)) }))
   const selected = selectForAnalysis(cands, cfg.policy)
 
   // Sem teto de chamadas por rodada: analisa tudo o que foi escolhido (já limitado por bloco) dentro do prazo da

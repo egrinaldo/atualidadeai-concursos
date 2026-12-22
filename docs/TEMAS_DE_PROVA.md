@@ -25,7 +25,7 @@ Ajuste das regras de `worker/src/triage/rules.ts` para os temas de atualidades q
 - Esporte e cultura só nos grandes eventos (pedido do responsável). O resto continua com a punição anterior.
 - A pontuação é moderada de propósito: leis, STF e indicadores econômicos continuam à frente.
 - Hino, padroeira e emancipação de municípios ficam de fora: caem em prova, mas não são notícia.
-- Não muda: fontes, vagas por edição, verificação, cota de IA.
+- Não muda: fontes, total de vagas por edição, verificação, cota de IA.
 
 ## Desfazer
 Reverter o commit desta mudança. Não há migração de banco.
@@ -35,5 +35,14 @@ Reverter o commit desta mudança. Não há migração de banco.
 
 - Assuntos com nota para a edição: de 274 para 282. Nenhuma notícia perdeu a nota mínima.
 - **As 6 vagas nacionais do dia não mudaram**; as 4 internacionais só trocaram de ordem. Projetos de lei e indicadores (60 a 73 pontos) seguem à frente.
-- A pontuação sozinha não garante tema de prova na edição. Alternativa em estudo: reservar vagas (2 nacionais e 1 internacional).
+- A pontuação sozinha não garante tema de prova na edição; por isso existe a vaga reservada (abaixo).
 - A simulação não inclui a verificação de fatos nem a regra de repetição da rotina real.
+
+## Vaga reservada (decisão do responsável, 22/12/2026: 1 nacional e 1 internacional)
+- Vale na escolha para análise da IA (`analysis/select.ts`) e na diária (`pdf/edition.ts`). Semanal e mensal partem das diárias.
+- Só age quando nenhum dos primeiros do bloco é tema de prova: a última notícia comum cede a vaga ao melhor tema. A edição não cresce.
+- O tema precisa passar por tudo o que os outros passam (nota mínima, verificação, sem revisão pendente). Sem candidato no dia, nada muda.
+- `isExamTopic` (`triage/rules.ts`) define o que conta. Fechamento de mercado, análise e opinião não contam.
+- Ajuste sem publicar código: `app_settings`, chave `edition.exam_reserve`. Exemplo para desligar: `{"nacional": 0, "internacional": 0}`.
+- Simulação de 22/12: entra o verão com El Niño e sai a destinação de emendas a fundos de assistência; no internacional nada muda.
+- Rever depois de uma semana no ar.

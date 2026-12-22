@@ -55,6 +55,19 @@ export const BOOST: Rule[] = [
   { label: 'dado com número/percentual', re: /\d+(,\d+)?\s?%|r\$ ?\d/, points: 4 },
 ]
 
+/**
+ * Assunto que pode ocupar a vaga reservada da edição. Só os temas que perdem a disputa para leis, STF e indicadores:
+ * o que já entra pela nota (reforma tributária, IA no Congresso) fica de fora para não consumir a reserva à toa.
+ */
+const EXAM_EXTRA = /\b(el nino|la nina|ondas? de calor|inundac(ao|oes)|queimadas|incendios florestais|eventos? extremos?|creditos? de carbono|cop ?\d{2}|sarampo|ebola|gripe aviaria|poliomielite|anvisa (aprova|autoriza|libera|registra)|eca digital|big techs?|data ?centers?|deepfakes?|estreito de (ormuz|hormuz)|strait of hormuz|bloqueio naval|programa nuclear|tarifaco|refugiad[oa]s|quilombolas?|feminicidios|situacao de rua|trabalho escravo)\b/
+/** Fechamento diário de mercado e análise/opinião não ocupam a vaga, mesmo citando o tema. */
+const NOT_EXAM = /^(dolar|ibovespa|bolsas?|mercados?|petroleo (sobe|cai|fecha)|analise|opiniao|artigo)\b/
+export function isExamTopic(foldedTitle: string): boolean {
+  if (NOT_EXAM.test(foldedTitle)) return false
+  if (EXAM_EXTRA.test(foldedTitle) || isBigSport(foldedTitle)) return true
+  return BOOST.some((r) => r.label.startsWith('tema de prova') && r.re.test(foldedTitle))
+}
+
 /** Pauta institucional, promocional ou de entretenimento: perde pontos. */
 export const PENALTY: Rule[] = [
   { label: 'homenagem/premiação', re: /\b(homenage|premio|premiacao|medalha|condecor|vencedores)/, points: -24, except: BIG_CULTURE },

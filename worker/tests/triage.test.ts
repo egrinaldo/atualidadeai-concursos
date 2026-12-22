@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { categorize, relevanceOf, statesMentioned, triage, type TriageInput } from '../src/triage/classify.ts'
 import { aggregateCluster, assignClusters, type ClusterDoc, type Member } from '../src/triage/cluster.ts'
+import { DEFAULT_EXAM_RESERVE, takeWithReserve } from '../src/analysis/select.ts'
+import { isExamTopic } from '../src/triage/rules.ts'
 import { detectLanguage, fold, stem, tokens } from '../src/triage/text.ts'
 
 type Src = TriageInput['source']
@@ -89,6 +91,24 @@ test('temas de prova: esporte e cultura só nos grandes eventos', () => {
     'Vereadores homenageiam artista local com medalha',
     'Oscar Schmidt recebe homenagem em ginásio',
   ]) assert.ok(nota(t) < 35, `${t}: ${nota(t)}`)
+})
+
+test('vaga reservada: um tema de prova troca só a última vaga comum, sem aumentar a edição', () => {
+  const c = (id: string, exam_topic = false) => ({ id, exam_topic })
+  const ids = (l: { id: string }[]) => l.map((x) => x.id)
+  assert.deepEqual(DEFAULT_EXAM_RESERVE, { estado: 0, nacional: 1, internacional: 1 })
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('c'), c('d'), c('p1', true), c('p2', true)], 3, 1)), ['a', 'b', 'p1'])
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('p1', true), c('c'), c('p2', true)], 3, 1)), ['a', 'p1', 'c']) // já tem: nada muda
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('c'), c('d')], 3, 1)), ['a', 'b', 'c']) // sem tema no dia: nada muda
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('p1', true)], 2, 0)), ['a', 'b'])
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('p1', true)], 3, 1)), ['a', 'p1'])
+})
+
+test('vaga reservada: tema de prova sim; fechamento de mercado, opinião e projeto de lei comum não', () => {
+  for (const t of ['Verão começa com calor acima da média por influência do El Niño', 'China ameaça retaliar EUA por restrições à exportação de chips', 'Brasil vai sediar a Copa do Mundo Feminina de 2027', 'ECA Digital entra em vigor'])
+    assert.equal(isExamTopic(fold(t)), true, t)
+  for (const t of ['Dólar sobe enquanto nova lei sobre exportação de chips pressiona mercados', 'Análise: Verão intenso e El Niño podem pesar na conta de 2027', 'Câmara aprova projeto que exige profissional de educação física em academias'])
+    assert.equal(isExamTopic(fold(t)), false, t)
 })
 
 test('temas de prova: citação só no resumo não pontua; proibição de produto da Anvisa também não', () => {

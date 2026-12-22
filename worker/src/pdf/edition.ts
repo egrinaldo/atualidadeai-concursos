@@ -1,4 +1,4 @@
-import { eligible, type Candidate, type SelectionPolicy } from '../analysis/select.ts'
+import { eligible, takeWithReserve, type Candidate, type SelectionPolicy } from '../analysis/select.ts'
 import type { BlockKey, EditionType } from './model.ts'
 
 /** Brasil não tem horário de verão desde 2019: Brasília = UTC−3 o ano todo. */
@@ -75,9 +75,9 @@ export function selectEditionItems(
     })
     .sort((a, b) => (b.relevance_score ?? 0) - (a.relevance_score ?? 0) || b.source_count - a.source_count)
   return {
-    estado: ok.filter((c) => c.scope === 'estadual' && c.state === p.state).slice(0, p.perBlock.estado),
-    nacional: ok.filter((c) => c.scope === 'nacional').slice(0, p.perBlock.nacional),
-    internacional: ok.filter((c) => c.scope === 'internacional').slice(0, p.perBlock.internacional),
+    estado: takeWithReserve(ok.filter((c) => c.scope === 'estadual' && c.state === p.state), p.perBlock.estado, p.examReserve?.estado),
+    nacional: takeWithReserve(ok.filter((c) => c.scope === 'nacional'), p.perBlock.nacional, p.examReserve?.nacional),
+    internacional: takeWithReserve(ok.filter((c) => c.scope === 'internacional'), p.perBlock.internacional, p.examReserve?.internacional),
   }
 }
 
