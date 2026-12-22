@@ -15,7 +15,7 @@ function fakeCtx(analysed: number, editions: Row[]) {
     app_settings: [{ key: 'pipeline.pilot_states', value: ['BA', 'CE', 'SE'] }],
     editions,
     news_clusters: Array.from({ length: analysed }, (_, i) => ({
-      id: `c${i}`, status: 'analyzed', scope: 'nacional', state: null, relevance: 'alta', relevance_score: 80, verification_status: 'corroborada', needs_review: false, source_count: 3,
+      id: `c${i}`, title: `Assunto ${i}`, status: 'analyzed', scope: 'nacional', state: null, relevance: 'alta', relevance_score: 80, verification_status: 'corroborada', needs_review: false, source_count: 3,
       first_seen_at: at, last_seen_at: at, news: [{ news_sources: { reliability_level: 5 } }],
       news_analyses: [{ id: `a${i}`, status: 'valid', generated_at: at, editorial_title: ['Banco Central mantém juros', 'Senado aprova reforma', 'Vacina chega aos postos', 'Censo escolar divulgado'][i], summary: ['selic inflação copom', 'votação plenário tributária', 'saúde imunização campanha', 'matrículas educação inep'][i] }],
     })),

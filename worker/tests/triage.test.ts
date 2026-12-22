@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { categorize, relevanceOf, statesMentioned, triage, type TriageInput } from '../src/triage/classify.ts'
 import { aggregateCluster, assignClusters, type ClusterDoc, type Member } from '../src/triage/cluster.ts'
+import { DEFAULT_EXAM_RESERVE, takeWithReserve } from '../src/analysis/select.ts'
+import { isExamTopic } from '../src/triage/rules.ts'
 import { detectLanguage, fold, stem, tokens } from '../src/triage/text.ts'
 
 type Src = TriageInput['source']
@@ -49,6 +51,71 @@ test('triagem: pauta de prova pontua alto; pauta institucional pontua baixo', ()
   assert.equal(homenagem.relevance, 'baixa')
   const esporte = kept(triage(input('Atletas conquistam 36 medalhas no Open de Jiu-Jitsu', estadualCE)))
   assert.equal(esporte.relevance, 'baixa')
+})
+
+test('temas de prova: os mais cobrados em 2026 alcançam a nota mínima da edição', () => {
+  const imprensa: Src = { ...nacional, is_primary: false, reliability_level: 4 }
+  for (const t of [
+    'El Niño deve se formar no segundo semestre, prevê agência dos EUA',
+    'Safra de grãos bate recorde, estima IBGE',
+    'Brasil cai no ranking das maiores economias do mundo',
+    'Irã ameaça fechar Estreito de Ormuz',
+    'Emirados Árabes anunciam saída da Opep',
+    'Trump e Xi Jinping se reúnem em Pequim',
+    'ECA Digital entra em vigor em todo o país',
+    'Data centers avançam no Brasil e preocupam pelo consumo de água',
+    'Anvisa aprova nova indicação de medicamento para obesidade',
+    'Artemis II dá volta na Lua com quatro astronautas',
+  ]) {
+    const r = kept(triage(input(t, imprensa)))
+    assert.ok(r.score >= 35, `${t}: ${r.score}`)
+  }
+})
+
+test('temas de prova: esporte e cultura só nos grandes eventos', () => {
+  const imprensa: Src = { ...nacional, is_primary: false, reliability_level: 4 }
+  const nota = (t: string) => kept(triage(input(t, imprensa))).score
+  for (const t of [
+    'Brasil vai sediar a Copa do Mundo Feminina de 2027',
+    'Copa do Mundo tem final marcada para Nova Jersey',
+    'Brasil encerra Olimpíadas com recorde de medalhas',
+    'Filme brasileiro vence prêmio no Festival de Cannes',
+    'O Agente Secreto é indicado ao Oscar de melhor filme',
+    'Frevo é reconhecido como patrimônio imaterial da humanidade',
+  ]) assert.ok(nota(t) >= 35, `${t}: ${nota(t)}`)
+  for (const t of [
+    'Técnico escala time titular para jogo do campeonato estadual',
+    'Atacante se machuca e vira dúvida para a Copa do Mundo',
+    'Clube conquista título da Copa do Mundo de Clubes sub-20',
+    'Prefeitura promove festival de música com show gratuito',
+    'Vereadores homenageiam artista local com medalha',
+    'Oscar Schmidt recebe homenagem em ginásio',
+  ]) assert.ok(nota(t) < 35, `${t}: ${nota(t)}`)
+})
+
+test('vaga reservada: um tema de prova troca só a última vaga comum, sem aumentar a edição', () => {
+  const c = (id: string, exam_topic = false) => ({ id, exam_topic })
+  const ids = (l: { id: string }[]) => l.map((x) => x.id)
+  assert.deepEqual(DEFAULT_EXAM_RESERVE, { estado: 0, nacional: 1, internacional: 1 })
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('c'), c('d'), c('p1', true), c('p2', true)], 3, 1)), ['a', 'b', 'p1'])
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('p1', true), c('c'), c('p2', true)], 3, 1)), ['a', 'p1', 'c']) // já tem: nada muda
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('c'), c('d')], 3, 1)), ['a', 'b', 'c']) // sem tema no dia: nada muda
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('b'), c('p1', true)], 2, 0)), ['a', 'b'])
+  assert.deepEqual(ids(takeWithReserve([c('a'), c('p1', true)], 3, 1)), ['a', 'p1'])
+})
+
+test('vaga reservada: tema de prova sim; fechamento de mercado, opinião e projeto de lei comum não', () => {
+  for (const t of ['Verão começa com calor acima da média por influência do El Niño', 'China ameaça retaliar EUA por restrições à exportação de chips', 'Brasil vai sediar a Copa do Mundo Feminina de 2027', 'ECA Digital entra em vigor'])
+    assert.equal(isExamTopic(fold(t)), true, t)
+  for (const t of ['Dólar sobe enquanto nova lei sobre exportação de chips pressiona mercados', 'Análise: Verão intenso e El Niño podem pesar na conta de 2027', 'Câmara aprova projeto que exige profissional de educação física em academias'])
+    assert.equal(isExamTopic(fold(t)), false, t)
+})
+
+test('temas de prova: citação só no resumo não pontua; proibição de produto da Anvisa também não', () => {
+  const r = kept(triage(input('Campinas registra dois jacarés em casas no mesmo dia', nacional, 'Imagem de satélite mostra a região; nasa')))
+  assert.ok(!r.reasons.some((x) => x.includes('tema de prova')))
+  const a = kept(triage(input('Anvisa proíbe venda de incensos e cosméticos')))
+  assert.ok(!a.reasons.some((x) => x.includes('saúde pública')))
 })
 
 test('triagem: "sus" não casa dentro de "suspensos"', () => {

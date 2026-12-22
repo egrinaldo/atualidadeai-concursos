@@ -78,6 +78,15 @@ test('seleção da edição: janela, elegibilidade e limite por bloco', () => {
   assert.deepEqual(sel.internacional.map((c) => c.id), ['mundo'])
 })
 
+test('seleção da edição: vaga reservada a tema de prova respeita a elegibilidade', () => {
+  const p = { pilotStates: ['CE'], state: 'CE', minRelevance: 'media' as const, editionStatuses: ['corroborada'], singleSourceMinReliability: 4, perBlock: { estado: 5, nacional: 2, internacional: 4 },
+    window: { start: '2026-11-05T01:00:00Z', end: '2026-11-06T01:00:00Z' }, examReserve: { nacional: 1 } }
+  const base = [cand('n1', { relevance_score: 90 }), cand('n2', { relevance_score: 80 })]
+  assert.deepEqual(selectEditionItems([...base, cand('prova', { relevance_score: 42, exam_topic: true })], p).nacional.map((c) => c.id), ['n1', 'prova'])
+  assert.deepEqual(selectEditionItems([...base, cand('prova', { relevance_score: 42, exam_topic: true, needs_review: true })], p).nacional.map((c) => c.id), ['n1', 'n2'])
+  assert.deepEqual(selectEditionItems([...base, cand('prova', { relevance: 'baixa', exam_topic: true })], p).nacional.map((c) => c.id), ['n1', 'n2'])
+})
+
 test('controle de qualidade: reprova texto quebrado, e-mail pessoal e edição vazia', async () => {
   const pdf = await PDFDocument.create()
   pdf.addPage(); pdf.addPage(); pdf.setTitle('t')
