@@ -1,4 +1,4 @@
-import { BOOST, BRAZIL, CATEGORY_RULES, FOREIGN, NOISE, PARA_STATE, PENALTY, STATES, UF_PAREN } from './rules.ts'
+import { BOOST, BRAZIL, CATEGORY_RULES, FOREIGN, isBigSport, NOISE, PARA_STATE, PENALTY, STATES, UF_PAREN } from './rules.ts'
 import { detectLanguage, fold } from './text.ts'
 
 export type Scope = 'internacional' | 'nacional' | 'estadual'
@@ -117,14 +117,19 @@ export function triage(input: TriageInput): TriageResult {
     if (r.re.test(t)) {
       score += r.points
       reasons.push(`+${r.points} ${r.label}`)
-    } else if (r.re.test(full)) {
+    } else if (!r.titleOnly && r.re.test(full)) {
       const p = Math.round(r.points / 2) // só no resumo: metade do peso
       score += p
       reasons.push(`+${p} ${r.label} (resumo)`)
     }
   }
+  const bigSport = isBigSport(t)
+  if (bigSport) {
+    score += 10
+    reasons.push('+10 tema de prova: grande evento esportivo')
+  }
   for (const r of PENALTY) {
-    if (r.re.test(t)) {
+    if (r.re.test(t) && !r.except?.test(t) && !(bigSport && /esporte|premia/.test(r.label))) {
       score += r.points
       reasons.push(`${r.points} ${r.label}`)
     }

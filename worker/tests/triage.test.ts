@@ -51,6 +51,53 @@ test('triagem: pauta de prova pontua alto; pauta institucional pontua baixo', ()
   assert.equal(esporte.relevance, 'baixa')
 })
 
+test('temas de prova: os mais cobrados em 2026 alcançam a nota mínima da edição', () => {
+  const imprensa: Src = { ...nacional, is_primary: false, reliability_level: 4 }
+  for (const t of [
+    'El Niño deve se formar no segundo semestre, prevê agência dos EUA',
+    'Safra de grãos bate recorde, estima IBGE',
+    'Brasil cai no ranking das maiores economias do mundo',
+    'Irã ameaça fechar Estreito de Ormuz',
+    'Emirados Árabes anunciam saída da Opep',
+    'Trump e Xi Jinping se reúnem em Pequim',
+    'ECA Digital entra em vigor em todo o país',
+    'Data centers avançam no Brasil e preocupam pelo consumo de água',
+    'Anvisa aprova nova indicação de medicamento para obesidade',
+    'Artemis II dá volta na Lua com quatro astronautas',
+  ]) {
+    const r = kept(triage(input(t, imprensa)))
+    assert.ok(r.score >= 35, `${t}: ${r.score}`)
+  }
+})
+
+test('temas de prova: esporte e cultura só nos grandes eventos', () => {
+  const imprensa: Src = { ...nacional, is_primary: false, reliability_level: 4 }
+  const nota = (t: string) => kept(triage(input(t, imprensa))).score
+  for (const t of [
+    'Brasil vai sediar a Copa do Mundo Feminina de 2027',
+    'Copa do Mundo tem final marcada para Nova Jersey',
+    'Brasil encerra Olimpíadas com recorde de medalhas',
+    'Filme brasileiro vence prêmio no Festival de Cannes',
+    'O Agente Secreto é indicado ao Oscar de melhor filme',
+    'Frevo é reconhecido como patrimônio imaterial da humanidade',
+  ]) assert.ok(nota(t) >= 35, `${t}: ${nota(t)}`)
+  for (const t of [
+    'Técnico escala time titular para jogo do campeonato estadual',
+    'Atacante se machuca e vira dúvida para a Copa do Mundo',
+    'Clube conquista título da Copa do Mundo de Clubes sub-20',
+    'Prefeitura promove festival de música com show gratuito',
+    'Vereadores homenageiam artista local com medalha',
+    'Oscar Schmidt recebe homenagem em ginásio',
+  ]) assert.ok(nota(t) < 35, `${t}: ${nota(t)}`)
+})
+
+test('temas de prova: citação só no resumo não pontua; proibição de produto da Anvisa também não', () => {
+  const r = kept(triage(input('Campinas registra dois jacarés em casas no mesmo dia', nacional, 'Imagem de satélite mostra a região; nasa')))
+  assert.ok(!r.reasons.some((x) => x.includes('tema de prova')))
+  const a = kept(triage(input('Anvisa proíbe venda de incensos e cosméticos')))
+  assert.ok(!a.reasons.some((x) => x.includes('saúde pública')))
+})
+
 test('triagem: "sus" não casa dentro de "suspensos"', () => {
   const r = kept(triage(input('Pagamentos suspensos de fornecedores do município geram reclamações')))
   assert.ok(!r.reasons.some((x) => x.includes('saúde pública')))
